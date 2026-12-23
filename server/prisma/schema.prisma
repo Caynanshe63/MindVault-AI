@@ -1,0 +1,341 @@
+// MindVault AI — database schema (V1)
+// Design notes:
+// - Every user-owned table carries `userId` so ownership can be enforced on every query.
+// - Notes, documents and bookmarks share a common `Resource` row (1:1). That gives the
+//   Knowledge Library, collections, tags, favorites, search and AI chunks one place to hang off.
+// - Embeddings live in their own table so the embedding model/dimension can change later.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+}
+
+enum ResourceType {
+  NOTE
+  DOCUMENT
+  BOOKMARK
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum UsageKind {
+  AI_CHAT
+  AI_SUMMARY
+  AI_NOTE_TOOL
+  EMBEDDING
+  STORAGE
+}
+
+enum ActivityAction {
+  CREATED
+  UPDATED
+  DELETED
+  ARCHIVED
+  RESTORED
+  VIEWED
+  FAVORITED
+  UPLOADED
+  ASKED_AI
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+// ───────────────────── Accounts & auth ─────────────────────
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  name            String?
+  avatarUrl       String?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions      Session[]
+  tokens        VerificationToken[]
+  subscription  Subscription?
+  resources     Resource[]
+  collections   Collection[]
+  tags          Tag[]
+  conversations Conversation[]
+  activities    Activity[]
+  usageRecords  UsageRecord[]
+}
+
+model Session {
+  id         String   @id // random, unguessable token id (stored hashed in the cookie flow)
+  userId     String
+  userAgent  String?
+  ipAddress  String?
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model VerificationToken {
+  id        String       @id @default(cuid())
+  userId    String
+  purpose   TokenPurpose
+  tokenHash String       @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+model Subscription {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  plan             Plan               @default(FREE)
+  status           SubscriptionStatus @default(ACTIVE)
+  currentPeriodEnd DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ───────────────────── Knowledge resources ─────────────────────
+
+model Resource {
+  id           String       @id @default(cuid())
+  userId       String
+  type         ResourceType
+  title        String
+  description  String?
+  collectionId String?
+  isFavorite   Boolean      @default(false)
+  isPinned     Boolean      @default(false)
+  archivedAt   DateTime?
+  lastViewedAt DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collection Collection?     @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  note       Note?
+  document   Document?
+  bookmark   Bookmark?
+  tags       ResourceTag[]
+  chunks     ResourceChunk[]
+  activities Activity[]
+
+  @@index([userId, type, createdAt])
+  @@index([userId, collectionId])
+  @@index([userId, isFavorite])
+  @@index([userId, archivedAt])
+}
+
+model Note {
+  resourceId  String   @id
+  content     String   @default("") // rich text stored as HTML/JSON from the editor
+  contentText String   @default("") // plain-text copy used for search and AI
+  category    String?
+  updatedAt   DateTime @updatedAt
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+}
+
+model Document {
+  resourceId    String         @id
+  originalName  String
+  mimeType      String
+  sizeBytes     Int
+  storageKey    String         @unique // object key in S3-compatible storage, never a public path
+  pageCount     Int?
+  status        DocumentStatus @default(UPLOADED)
+  errorMessage  String?
+  extractedText String?
+  updatedAt     DateTime       @updatedAt
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+}
+
+model Bookmark {
+  resourceId String   @id
+  url        String
+  domain     String
+  faviconUrl String?
+  updatedAt  DateTime @updatedAt
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+}
+
+// ───────────────────── Organization ─────────────────────
+
+model Collection {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  color       String?
+  icon        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resources Resource[]
+
+  @@unique([userId, name])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  color     String?
+  createdAt DateTime @default(now())
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resources ResourceTag[]
+
+  @@unique([userId, name])
+}
+
+model ResourceTag {
+  resourceId String
+  tagId      String
+  createdAt  DateTime @default(now())
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([resourceId, tagId])
+  @@index([tagId])
+}
+
+// ───────────────────── AI: chunks & embeddings (RAG) ─────────────────────
+
+model ResourceChunk {
+  id         String   @id @default(cuid())
+  userId     String // denormalized so vector search can filter by owner directly
+  resourceId String
+  index      Int
+  content    String
+  pageNumber Int? // for document source references
+  tokenCount Int?
+  createdAt  DateTime @default(now())
+
+  resource  Resource   @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  embedding Embedding?
+
+  @@unique([resourceId, index])
+  @@index([userId])
+}
+
+model Embedding {
+  id        String                     @id @default(cuid())
+  chunkId   String                     @unique
+  userId    String
+  model     String
+  vector    Unsupported("vector(768)")
+  createdAt DateTime                   @default(now())
+
+  chunk ResourceChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  // HNSW index on `vector` is added in a raw SQL migration (Prisma cannot declare it).
+
+  @@index([userId])
+}
+
+// ───────────────────── AI: conversations ─────────────────────
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String   @default("New conversation")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id               String      @id @default(cuid())
+  conversationId   String
+  role             MessageRole
+  content          String
+  sources          Json? // [{ resourceId, chunkId, title, pageNumber }]
+  model            String?
+  promptTokens     Int?
+  completionTokens Int?
+  createdAt        DateTime    @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+// ───────────────────── Activity & usage ─────────────────────
+
+model Activity {
+  id         String         @id @default(cuid())
+  userId     String
+  action     ActivityAction
+  resourceId String?
+  metadata   Json?
+  createdAt  DateTime       @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
+model UsageRecord {
+  id        String    @id @default(cuid())
+  userId    String
+  kind      UsageKind
+  quantity  Int // requests, tokens or bytes depending on kind
+  tokens    Int?
+  model     String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, createdAt])
+}

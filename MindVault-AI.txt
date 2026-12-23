@@ -1,0 +1,513 @@
+# MindVault AI — Product Requirements Specification (V1)
+
+**Product name:** MindVault AI  
+**Product category:** Personal Knowledge Management + AI SaaS  
+**Product type:** Hybrid SaaS (Traditional Software + AI)  
+**Target audience:** Public users worldwide  
+**Platform:** Responsive Web Application  
+**Technology:** PERN Stack + AI Integration
+
+**Tagline:** Your Knowledge. Organized. Connected. Intelligent.
+
+---
+
+## 1. Product Overview
+
+MindVault AI waa personal knowledge management platform qofka u oggolaanaya inuu hal meel ku kaydiyo, habeeyo, raadiyo, isku xiro, kana faa'iidaysto aqoontiisa iyo xogtiisa gaarka ah.
+
+Platform-ku wuxuu isku darayaa:
+
+- Notes and ideas.
+- Personal knowledge library.
+- Documents and bookmarks.
+- Smart search.
+- AI-powered knowledge assistant.
+- Knowledge organization.
+- Personal knowledge analytics.
+
+AI-gu wuxuu qofka ka caawinayaa inuu fahmo xogtiisa, helo macluumaad uu hore u kaydiyey, soo koobo qoraalladiisa, kana jawaabo su'aalaha ku saabsan aqoontiisa.
+
+**Core principle:** User-ku waa inuu si buuxda u isticmaali karaa platform-ka xitaa haddii uusan isticmaalin AI.
+
+---
+
+## 2. Problem Statement
+
+Dad badan waxay xogtooda ku kala hayaan meelo badan:
+
+- Notes applications.
+- Documents iyo PDFs.
+- Browser bookmarks.
+- Google Docs.
+- Personal ideas.
+- Learning materials.
+- Saved articles.
+
+Dhibaatooyinka jira:
+
+1. Xogtu waxay ku kala firdhisan tahay applications kala duwan.
+2. Way adag tahay in dib loo helo xog hore loo kaydiyey.
+3. Qoraallada iyo fikradaha is xiriira lama isku xiro.
+4. Akhrinta iyo dib-u-eegista xog badan waxay qaadataa waqti.
+5. Qofku si fudud ugama faa'iidaysan karo aqoontii uu hore u ururiyey.
+
+MindVault AI wuxuu xogtaas ku mideynayaa hal personal knowledge workspace.
+
+---
+
+## 3. Target Users
+
+### Primary users
+
+- Students.
+- Developers.
+- Researchers.
+- Professionals.
+- Content creators.
+- Entrepreneurs.
+- Lifelong learners.
+
+### User types
+
+**Free User:** Isticmaala features-ka aasaasiga ah iyo AI usage xaddidan.
+
+**Pro User:** Helaya storage badan, AI requests badan iyo advanced knowledge features.
+
+**Future Team User:** Kooxo wadaagi kara knowledge collections iyo resources.
+
+V1 wuxuu diiradda saarayaa individual users, mana laha team collaboration.
+
+---
+
+## 4. Core Product Modules
+
+### 4.1 Authentication & Account Management
+
+- User registration.
+- Login and logout.
+- Email verification.
+- Password reset.
+- Profile management.
+- Account deletion.
+- Session management.
+
+### 4.2 Personal Dashboard
+
+Dashboard-ku wuxuu soo bandhigayaa:
+
+- Total notes.
+- Total documents.
+- Total saved links.
+- Recent activity.
+- Recently created notes.
+- Favorite resources.
+- Knowledge collections.
+- AI usage statistics.
+
+### 4.3 Notes Management
+
+User-ku wuxuu awood u leeyahay:
+
+- Create notes.
+- Edit notes.
+- Delete notes.
+- Archive notes.
+- Pin important notes.
+- Add titles and descriptions.
+- Format text.
+- Add tags.
+- Add categories.
+- Mark notes as favorites.
+- Search notes.
+
+### 4.4 Knowledge Library
+
+Meel dhexe oo lagu kaydiyo dhammaan resources-ka.
+
+Waxay taageeraysaa:
+
+- Notes.
+- Documents.
+- PDFs.
+- Saved links.
+- Articles.
+- Personal ideas.
+- Learning resources.
+
+User-ku wuxuu resources-ka u kala habayn karaa collections iyo tags.
+
+### 4.5 Collections & Organization
+
+- Create collections.
+- Rename collections.
+- Delete collections.
+- Move resources between collections.
+- Add multiple tags.
+- Filter by resource type.
+- Filter by date.
+- Filter by favorites.
+
+### 4.6 Document Management
+
+V1 wuxuu taageerayaa:
+
+- PDF.
+- TXT.
+- DOCX.
+
+Features:
+
+- Upload documents.
+- View document details.
+- Download documents.
+- Delete documents.
+- Extract text for search and AI processing.
+- Associate documents with collections.
+
+### 4.7 Bookmark Management
+
+User-ku wuxuu kaydin karaa links uu doonayo inuu dib u akhriyo.
+
+Fields:
+
+- URL.
+- Title.
+- Description.
+- Website/domain.
+- Tags.
+- Collection.
+- Saved date.
+
+### 4.8 Smart Search
+
+Laba nooc oo search ah:
+
+**Traditional Search**
+- Search by title.
+- Search by content.
+- Search by tags.
+- Search by resource type.
+
+**Semantic Search**
+- Search by meaning rather than exact words.
+- Find related notes.
+- Retrieve relevant documents.
+- Discover conceptually related resources.
+
+### 4.9 AI Knowledge Assistant
+
+Tani waa qaybta ugu muhiimsan ee AI.
+
+User-ku wuxuu la sheekaysan karaa xogtiisa gaarka ah.
+
+Example questions:
+
+- What do I know about React?
+- Summarize my notes about AI engineering.
+- Find everything I saved about PostgreSQL.
+- What are the main ideas from my saved documents?
+- Compare these two notes.
+- What topics have I studied recently?
+
+AI responses waa inay isticmaalaan xogta user-ka oo keliya marka laga hadlayo personal knowledge.
+
+Jawaabaha ku salaysan resources-ka waa inay muujiyaan source references, sida magaca note-ka ama bogga document-ka.
+
+### 4.10 AI Note Assistant
+
+AI wuxuu ka caawinayaa user-ka:
+
+- Summarize notes.
+- Rewrite content.
+- Explain difficult concepts.
+- Extract key points.
+- Generate questions.
+- Generate action items.
+- Translate content.
+- Expand short ideas.
+
+### 4.11 Knowledge Connections
+
+System-ku wuxuu soo jeedin karaa notes iyo documents macne ahaan isku dhow.
+
+Tusaale:
+
+Note A: React Hooks  
+Note B: useState  
+Note C: useEffect
+
+AI wuxuu soo jeedin karaa in saddexdan resource ay xiriir leeyihiin.
+
+V1: Suggested related notes.  
+Future version: Interactive knowledge graph.
+
+### 4.12 Activity & Usage
+
+- Recent activity.
+- Recently viewed resources.
+- AI request history.
+- Storage usage.
+- AI usage limits.
+
+---
+
+## 5. Main Application Pages
+
+| Page | Purpose |
+|---|---|
+| Landing Page | Product introduction |
+| Register | Create account |
+| Login | Authenticate user |
+| Dashboard | Personal overview |
+| My Notes | Manage notes |
+| Knowledge Library | All saved resources |
+| Collections | Organize resources |
+| Documents | Manage uploaded files |
+| Bookmarks | Manage saved links |
+| Smart Search | Search personal knowledge |
+| AI Assistant | Chat with personal knowledge |
+| Favorites | Important resources |
+| Activity | User activity |
+| Settings | Account and preferences |
+| Subscription | Free and Pro plans |
+
+---
+
+## 6. AI Architecture
+
+AI system-ku wuxuu adeegsanayaa Retrieval-Augmented Generation (RAG).
+
+### Processing pipeline
+
+1. User-ku wuxuu upload-gareeyaa document ama abuuraa note.
+2. Backend-ku wuxuu kaydiyaa resource-ka.
+3. Haddii resource-ku yahay document, qoraalka ayaa laga soo saarayaa.
+4. Text-ka waxaa loo qaybinayaa chunks.
+5. Chunks-ka waxaa laga sameynayaa embeddings.
+6. Embeddings-ka waxaa lagu kaydinayaa vector database.
+7. User-ku wuxuu weydiinayaa su'aal.
+8. System-ku wuxuu raadinayaa chunks-ka ugu relevant-ka badan ee user-kaas.
+9. Retrieved context-ka waxaa loo dirayaa AI model.
+10. AI wuxuu soo celinayaa jawaab iyo source references.
+
+### AI capabilities
+
+- LLM integration.
+- Prompt engineering.
+- Embeddings.
+- Vector search.
+- RAG.
+- Context management.
+- Structured outputs.
+- Streaming responses.
+- AI evaluation.
+- Token and usage tracking.
+
+**Important:** AI waa inuu ka jawaabaa xogta la hayo, uuna sheego marka xogta laga waayo. Waa inaan loo oggolaan inuu helo resources-ka users kale.
+
+---
+
+## 7. Technology Stack
+
+### Frontend
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router.
+- TanStack Query.
+- React Hook Form.
+- Zod.
+
+### Backend
+- Node.js.
+- Express.js.
+- TypeScript.
+- Prisma ORM.
+- Zod validation.
+- Secure session authentication.
+
+### Database
+- PostgreSQL.
+- pgvector.
+- Prisma migrations.
+
+### AI
+- Gemini API.
+- OpenRouter-compatible model providers.
+- Embedding model.
+- RAG pipeline.
+
+AI provider-ka waa in lagu dhisaa abstraction layer si mustaqbalka model kale loogu beddeli karo iyada oo aan application-ka oo dhan la beddelin.
+
+### Infrastructure
+- Git and GitHub.
+- Docker.
+- Ubuntu VPS.
+- Nginx.
+- HTTPS.
+- GitHub Actions.
+- Sentry.
+- Automated database backups.
+
+### File Storage
+- S3-compatible object storage.
+
+---
+
+## 8. Database Design — Initial Entities
+
+| Entity | Purpose |
+|---|---|
+| User | User accounts |
+| Session | Authentication sessions |
+| Note | Personal notes |
+| Collection | Resource organization |
+| Tag | Resource labels |
+| ResourceTag | Resource-tag relationships |
+| Document | Uploaded files |
+| Bookmark | Saved links |
+| Conversation | AI conversations |
+| Message | Conversation messages |
+| DocumentChunk | Extracted text chunks |
+| Embedding | Vector representations |
+| Activity | User activity |
+| UsageRecord | AI and storage usage |
+| Subscription | User plans |
+
+All user-owned records must include ownership relationships and appropriate access controls.
+
+---
+
+## 9. Security & Privacy Requirements
+
+- Passwords must be hashed securely.
+- Authentication sessions must be protected.
+- All APIs must validate user ownership.
+- Users must never access other users' private resources.
+- File uploads must have type and size restrictions.
+- Files must be stored outside publicly accessible application directories.
+- API keys must remain on the backend.
+- AI prompts must be protected against prompt injection.
+- User content must not be treated as trusted system instructions.
+- Sensitive data must not be included unnecessarily in application logs.
+- Account deletion must include a defined data deletion process.
+- Database backups must be protected.
+
+---
+
+## 10. Subscription Model
+
+### Free Plan
+
+- Limited notes and resources.
+- Basic collections.
+- Traditional search.
+- Limited AI requests.
+- Limited document storage.
+
+### Pro Plan
+
+- Higher resource limits.
+- Higher AI usage limits.
+- Advanced semantic search.
+- More document storage.
+- Advanced AI tools.
+- Knowledge insights.
+
+Subscription billing is planned for a later release, after the core product has been validated.
+
+---
+
+## 11. MVP Scope — Version 1
+
+The first public version must include:
+
+1. Registration and login.
+2. Personal dashboard.
+3. Notes CRUD.
+4. Collections.
+5. Tags.
+6. PDF and TXT upload.
+7. Document text extraction.
+8. Traditional search.
+9. AI knowledge chat.
+10. AI summaries.
+11. Source references.
+12. Usage limits.
+13. Settings.
+14. Responsive design.
+
+### Excluded from MVP
+
+- Team collaboration.
+- Complex knowledge graph visualization.
+- Mobile native applications.
+- Real-time collaboration.
+- Advanced subscription billing.
+- Browser extensions.
+- Voice assistant.
+- Autonomous AI agents.
+
+These features can be added after the MVP is stable.
+
+---
+
+## 12. Quality & Acceptance Criteria
+
+The MVP is considered ready for public beta when:
+
+- A user can register, log in and manage their account.
+- A user can create, edit and delete notes.
+- A user can organize resources using collections and tags.
+- A user can upload and retrieve supported documents.
+- Search returns relevant personal resources.
+- AI can answer questions using the user's saved knowledge.
+- AI responses display relevant sources.
+- User A cannot access User B's data.
+- AI usage limits are enforced on the backend.
+- Application tests pass.
+- Production deployment uses HTTPS.
+- Database backups are configured.
+- Errors and application health are monitored.
+
+---
+
+## 13. Development Phases
+
+| Phase | Deliverable |
+|---|---|
+| 1. Discovery | Product requirements |
+| 2. Design | UI/UX and wireframes |
+| 3. Architecture | System and database design |
+| 4. Setup | Git, project structure and environment |
+| 5. Frontend | React application |
+| 6. Backend | API and authentication |
+| 7. Database | PostgreSQL and Prisma |
+| 8. Core Features | Notes, collections and library |
+| 9. AI Engineering | Embeddings, search and RAG |
+| 10. Testing | Unit, integration and E2E |
+| 11. Deployment | Production infrastructure |
+| 12. Operations | Monitoring and maintenance |
+
+---
+
+## 14. Product Success Metrics
+
+- Number of registered users.
+- Weekly active users.
+- Notes created per user.
+- Documents saved per user.
+- Search usage.
+- AI conversations per user.
+- AI answer quality.
+- User retention.
+- AI cost per active user.
+
+---
+
+## 15. Product Vision
+
+MindVault AI aims to become a personal knowledge environment where individuals can capture information, organize their knowledge, retrieve what they need and use AI to get more value from everything they have learned.
+
+**MVP objective:** Build a secure, reliable personal knowledge platform with practical AI capabilities, then expand it based on real user feedback.

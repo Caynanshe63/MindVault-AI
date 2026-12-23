@@ -127,9 +127,33 @@ Open http://localhost:5173 and create an account. In development, Vite proxies `
 | root | `npm run lint` | Lint the frontend |
 | server | `npm run dev` | Start the API with auto-reload |
 | server | `npm run build` / `npm start` | Compile and run the API |
-| server | `npm run typecheck` | Type-check the API |
+| server | `npm run typecheck` | Type-check the API and its tests |
+| server | `npm test` | Run the API test suite |
 | server | `npm run db:deploy` | Apply database migrations |
 | server | `npm run db:studio` | Open Prisma Studio to browse the data |
+
+## Tests
+
+The API has integration tests ([Vitest](https://vitest.dev) + [Supertest](https://github.com/ladjs/supertest)) in `server/tests/`. They call the real Express app and database:
+
+| File | Covers |
+|---|---|
+| `isolation.test.ts` | One user can never read, change, delete, link to or search another user's notes, collections, tags, bookmarks, documents, files, sessions or AI conversations |
+| `auth.test.ts` | Registration, login, logout, hashed session tokens, argon2id passwords, expired and forged sessions, sign-out on password change, cross-origin protection |
+| `rate-limit.test.ts` | Login attempts are blocked after 10 failures |
+| `resources.test.ts` | Notes, collections, tags, bookmarks, library and dashboard behaviour |
+| `documents.test.ts` | PDF/TXT/Markdown extraction, byte-level file type checks, download integrity, storage limit, file removal |
+| `ai.test.ts` | Answers with sources and PDF pages, conversations, collection scope, summaries, semantic search, re-indexing, daily AI limit |
+| `chunking.test.ts` | How text is split for AI retrieval |
+
+```bash
+cd server
+npm test
+```
+
+- AI tests use the offline `mock` provider, so they spend no AI quota and need no API key.
+- Test users have `@test.mindvault.local` emails and are deleted before and after each run.
+- To keep test data out of your development database, create `server/.env.test` with a `DATABASE_URL` for a separate database (for example a Neon branch). Apply the migrations to that database once before the first run. `.env.test` is gitignored.
 
 ## Security
 
@@ -154,5 +178,6 @@ Open http://localhost:5173 and create an account. In development, Vite proxies `
 - [ ] Streaming AI answers
 - [ ] Email verification and password reset
 - [ ] S3-compatible file storage for production
-- [ ] Tests (unit, integration, end-to-end)
+- [x] API integration tests (security, isolation, resources, documents, AI)
+- [ ] Frontend and end-to-end browser tests
 - [ ] Deployment: Docker, Nginx, HTTPS, CI, monitoring, backups

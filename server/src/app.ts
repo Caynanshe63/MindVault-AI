@@ -14,6 +14,7 @@ import { libraryRouter } from "./modules/library/library.routes.js";
 import { activityRouter } from "./modules/activity/activity.routes.js";
 import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
 import { accountRouter } from "./modules/account/account.routes.js";
+import { aiRouter } from "./modules/ai/ai.routes.js";
 import { originCheck } from "./middleware/origin-check.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 
@@ -40,6 +41,7 @@ export function createApp() {
   app.use("/api/activity", activityRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/account", accountRouter);
+  app.use("/api/ai", aiRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

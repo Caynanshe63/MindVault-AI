@@ -10,3 +10,10 @@ export const PLAN_LIMITS: Record<Plan, { storageBytes: number; maxFileBytes: num
 
 /** Largest file any plan may upload; the multipart parser rejects anything bigger before buffering it. */
 export const MAX_UPLOAD_BYTES = Math.max(...Object.values(PLAN_LIMITS).map((l) => l.maxFileBytes));
+
+/** Daily limits reset at the server's local midnight. */
+export function startOfToday(): Date {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  return date;
+}

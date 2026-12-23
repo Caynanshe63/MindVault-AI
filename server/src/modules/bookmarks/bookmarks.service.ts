@@ -1,6 +1,7 @@
 import { prisma } from "../../lib/prisma.js";
 import { HttpError } from "../../lib/http-error.js";
 import { recordActivity } from "../../lib/activity.js";
+import { scheduleIndex } from "../ai/indexing.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import {
   applyViewFilter,
@@ -106,6 +107,7 @@ export async function createBookmark(userId: string, input: CreateBookmarkInput)
   });
 
   await recordActivity(userId, "CREATED", created.id, { type: "BOOKMARK", title: created.title });
+  scheduleIndex(created.id);
   return toBookmarkDto(created);
 }
 
@@ -118,6 +120,7 @@ export async function updateBookmark(userId: string, id: string, input: UpdateBo
 
   const updated = await prisma.resource.update({ where: { id, userId }, data, include: bookmarkInclude });
   await recordActivity(userId, updateAction(input), id, { type: "BOOKMARK", title: updated.title });
+  scheduleIndex(id);
   return toBookmarkDto(updated);
 }
 

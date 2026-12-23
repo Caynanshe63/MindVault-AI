@@ -2,11 +2,11 @@
 
 **Your Knowledge. Organized. Connected. Intelligent.**
 
-MindVault AI is a personal knowledge management web app. It keeps your notes, documents and saved links in one workspace, organized with collections and tags and searchable in one place. An AI assistant that answers questions from your own knowledge, with source references, is in progress.
+MindVault AI is a personal knowledge management web app. It keeps your notes, documents and saved links in one workspace, organized with collections and tags and searchable in one place. An AI assistant answers questions from your own knowledge and shows the notes, documents and pages each answer came from.
 
-The app works fully without AI. AI is an extra layer on top.
+The app works fully without AI. AI is an extra layer on top: without an API key, the AI features are simply switched off.
 
-> **Status:** early development. The core (non-AI) MVP is built. The AI assistant is next. See [Roadmap](#roadmap).
+> **Status:** early development. The MVP features, including the AI assistant, are built. Tests and deployment are next. See [Roadmap](#roadmap).
 
 ---
 
@@ -22,7 +22,9 @@ The app works fully without AI. AI is an extra layer on top.
 | **Knowledge Library** | Every note, document and link in one list. Filter by type, collection, tag or archived state, and sort it. |
 | **Favorites & Activity** | See your starred items and a history of what you created, changed or deleted |
 | **Dashboard** | Counts, recently updated items, recent activity, favorites, top collections, and storage and AI usage |
-| **Plan limits** | Storage and upload size limits per plan (Free / Pro), enforced on the server |
+| **AI Assistant** | Ask questions in plain language and get answers drawn from your own notes, documents and links, with numbered source references (including PDF page numbers). Conversations are saved. Limit a question to one collection. |
+| **AI summaries & search** | Summarize any note or document. Search by meaning, so results match even when the words differ. |
+| **Plan limits** | Storage, upload size and daily AI request limits per plan (Free / Pro), enforced on the server |
 
 ## Tech stack
 
@@ -32,7 +34,7 @@ The app works fully without AI. AI is an extra layer on top.
 
 **Database:** PostgreSQL with pgvector (developed against [Neon](https://neon.tech)), HNSW vector index ready for retrieval
 
-**AI (planned):** Gemini / OpenRouter-compatible models behind a provider abstraction, RAG over your saved knowledge
+**AI:** Google Gemini (chat and `gemini-embedding-001` embeddings) behind a provider abstraction, retrieval-augmented generation over your saved knowledge with pgvector
 
 ## Project structure
 
@@ -88,6 +90,10 @@ Edit `server/.env`:
 | `CLIENT_URL` | Frontend origin. Default: `http://localhost:5173` |
 | `PORT` | API port. Default: `4000` |
 | `STORAGE_DIR` | Folder for uploaded files. Default: `storage`. It must not be publicly served. |
+| `GEMINI_API_KEY` | Optional. Enables the AI features. Get a key at [Google AI Studio](https://aistudio.google.com/apikey). Without it the app runs with AI switched off. |
+| `GEMINI_MODEL` | Chat model. Default: `gemini-2.5-flash` |
+| `GEMINI_EMBEDDING_MODEL` | Embedding model. Default: `gemini-embedding-001` (stored at 768 dimensions) |
+| `AI_PROVIDER` | `gemini` (default), or `mock` for offline development and tests. `mock` is refused in production. |
 
 Never commit `.env`. It is already listed in `.gitignore`.
 
@@ -133,6 +139,8 @@ Open http://localhost:5173 and create an account. In development, Vite proxies `
 - Login and password endpoints are rate-limited. State-changing requests from other origins are rejected.
 - Uploads are capped in size. Their file type is checked from the file's bytes, not its name. Files are stored outside any public directory and always served as downloads.
 - Bookmarks accept only `http`/`https` URLs.
+- AI retrieval filters by owner inside the vector query, so one user's content never reaches another user's answers. Daily AI limits are counted on the server, and failed AI calls are not charged.
+- Saved content is sent to the AI provider only to embed it for search or when you use an AI feature. AI answers are rendered as text, never as raw HTML.
 
 ## Roadmap
 
@@ -140,9 +148,10 @@ Open http://localhost:5173 and create an account. In development, Vite proxies `
 - [x] Notes, collections, tags
 - [x] Bookmarks and document upload with text extraction
 - [x] Knowledge library, favorites, dashboard, activity
-- [ ] AI knowledge assistant: chat with your own notes and documents (RAG), answers with sources
-- [ ] AI note tools: summarize, rewrite, extract key points, generate questions
-- [ ] Semantic search and related-note suggestions
+- [x] AI knowledge assistant: chat with your own notes and documents (RAG), answers with sources
+- [x] AI summaries, semantic search, daily AI usage limits
+- [ ] More AI note tools: rewrite, extract key points, generate questions, related-note suggestions
+- [ ] Streaming AI answers
 - [ ] Email verification and password reset
 - [ ] S3-compatible file storage for production
 - [ ] Tests (unit, integration, end-to-end)

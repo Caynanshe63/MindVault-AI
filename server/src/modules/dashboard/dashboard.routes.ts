@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { getAuthUser, requireAuth } from "../../middleware/auth.js";
 import { prisma } from "../../lib/prisma.js";
-import { PLAN_LIMITS } from "../../lib/plans.js";
+import { PLAN_LIMITS, startOfToday } from "../../lib/plans.js";
+import { AI_REQUEST_KINDS } from "../ai/usage.js";
 import { ownResources } from "../resources/resource.shared.js";
 import { libraryInclude, toLibraryItem } from "../library/library.service.js";
 import { recentActivity } from "../activity/activity.service.js";
@@ -16,8 +17,7 @@ dashboardRouter.get("/", async (req, res) => {
   const user = getAuthUser(req);
   const userId = user.id;
   const active = { ...ownResources(userId), archivedAt: null };
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
+  const startOfDay = startOfToday();
 
   const [notes, documents, bookmarks, favorites, collections, tags, aiToday, recent, favoriteItems, topCollections] =
     await prisma.$transaction([
@@ -28,7 +28,7 @@ dashboardRouter.get("/", async (req, res) => {
       prisma.collection.count({ where: { userId } }),
       prisma.tag.count({ where: { userId } }),
       prisma.usageRecord.count({
-        where: { userId, kind: { in: ["AI_CHAT", "AI_SUMMARY", "AI_NOTE_TOOL"] }, createdAt: { gte: startOfDay } },
+        where: { userId, kind: { in: AI_REQUEST_KINDS }, createdAt: { gte: startOfDay } },
       }),
       prisma.resource.findMany({ where: active, include: libraryInclude, orderBy: { updatedAt: "desc" }, take: 6 }),
       prisma.resource.findMany({

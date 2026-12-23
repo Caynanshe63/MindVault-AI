@@ -1,6 +1,7 @@
 import { prisma } from "../../lib/prisma.js";
 import { HttpError } from "../../lib/http-error.js";
 import { recordActivity } from "../../lib/activity.js";
+import { scheduleIndex } from "../ai/indexing.js";
 import { newStorageKey, storage } from "../../lib/storage.js";
 import { PLAN_LIMITS } from "../../lib/plans.js";
 import type { Plan, Prisma } from "../../generated/prisma/client.js";
@@ -181,6 +182,7 @@ export async function uploadDocument(
 
     await prisma.usageRecord.create({ data: { userId, kind: "STORAGE", quantity: file.size } });
     await recordActivity(userId, "UPLOADED", created.id, { type: "DOCUMENT", title: created.title });
+    scheduleIndex(created.id);
     return toDocumentDto(created);
   } catch (err) {
     await storage.delete(storageKey); // don't leave an orphaned file behind
@@ -195,6 +197,7 @@ export async function updateDocument(userId: string, id: string, input: UpdateDo
   const data = commonUpdateData(input, existing.archivedAt);
   const updated = await prisma.resource.update({ where: { id, userId }, data, include: documentInclude });
   await recordActivity(userId, updateAction(input), id, { type: "DOCUMENT", title: updated.title });
+  scheduleIndex(id);
   return toDocumentDto(updated);
 }
 

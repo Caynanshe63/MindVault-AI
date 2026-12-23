@@ -4,6 +4,7 @@ import { noteFormSchema, type NoteFormValues } from "./notes.schemas";
 import { useCreateNote, useUpdateNote, type Note } from "./notes.api";
 import { CollectionSelect, TagPicker } from "../resources/LabelFields";
 import { FieldError, FormAlert, Modal, ModalActions, fieldInputClass } from "../../components/ui/Modal";
+import { AiSummaryPanel } from "../ai/AiSummaryPanel";
 
 type NoteFormModalProps = {
   /** The note being edited, or null to create a new one. */
@@ -58,6 +59,7 @@ export function NoteFormModal({ note, defaultCollectionId = null, onClose }: Not
       onClose={onClose}
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
+        {note && <AiSummaryPanel resourceId={note.id} />}
         <FormAlert message={mutation.error?.message} />
 
         <div>

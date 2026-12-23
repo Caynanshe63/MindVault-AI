@@ -9,6 +9,20 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
   /** Uploaded files live here, outside any publicly served directory. */
   STORAGE_DIR: z.string().default("storage"),
+
+  /** AI provider. "mock" is a deterministic offline stand-in for development and tests only. */
+  AI_PROVIDER: z.enum(["gemini", "mock"]).default("gemini"),
+  /** Without a key the AI features report "not configured"; everything else keeps working. */
+  GEMINI_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
+  GEMINI_EMBEDDING_MODEL: z.string().trim().min(1).default("gemini-embedding-001"),
+}).refine((e) => !(e.NODE_ENV === "production" && e.AI_PROVIDER === "mock"), {
+  message: "AI_PROVIDER=mock is not allowed in production",
+  path: ["AI_PROVIDER"],
 });
 
 const parsed = envSchema.safeParse(process.env);

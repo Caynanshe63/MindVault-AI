@@ -6,6 +6,7 @@ import { AlertTriangle, Download, FileText, FileUp, X } from "lucide-react";
 import { FieldError, FormAlert, Modal, ModalActions, fieldInputClass } from "../../components/ui/Modal";
 import { CollectionSelect, TagPicker, TagChips } from "../resources/LabelFields";
 import { formatBytes, formatDate } from "../../lib/format";
+import { AiSummaryPanel } from "../ai/AiSummaryPanel";
 import {
   ACCEPTED_FILES,
   downloadUrl,
@@ -204,6 +205,7 @@ export function DocumentViewerModal({ id, onClose }: { id: string; onClose: () =
           </div>
           <TagChips tags={doc.tags} max={10} />
           {doc.description && <p className="text-sm text-slate-300">{doc.description}</p>}
+          {doc.status === "READY" && <AiSummaryPanel resourceId={doc.id} />}
 
           {doc.status === "FAILED" ? (
             <div className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">

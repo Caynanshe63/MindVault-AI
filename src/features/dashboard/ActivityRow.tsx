@@ -25,7 +25,7 @@ export function ActivityRow({ item }: { item: ActivityItem }) {
         <Icon size={15} />
       </div>
       <p className="min-w-0 flex-1 text-sm text-slate-300">
-        {actionLabels[item.action]} {kind}{" "}
+        {actionLabels[item.action]} {item.action === "ASKED_AI" ? "" : `${kind} `}
         <span className={`font-medium ${item.action === "DELETED" ? "text-slate-500 line-through" : "text-white"}`}>{item.title}</span>
       </p>
       <span className="shrink-0 text-xs text-slate-500">{timeAgo(item.createdAt)}</span>

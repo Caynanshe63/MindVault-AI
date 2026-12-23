@@ -1,6 +1,7 @@
 import { prisma } from "../../lib/prisma.js";
 import { HttpError } from "../../lib/http-error.js";
 import { recordActivity } from "../../lib/activity.js";
+import { scheduleIndex } from "../ai/indexing.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import {
   applyViewFilter,
@@ -108,6 +109,7 @@ export async function createNote(userId: string, input: CreateNoteInput): Promis
   });
 
   await recordActivity(userId, "CREATED", created.id, { type: "NOTE", title: created.title });
+  scheduleIndex(created.id);
   return toNoteDto(created);
 }
 
@@ -130,6 +132,7 @@ export async function updateNote(userId: string, id: string, input: UpdateNoteIn
   const updated = await prisma.resource.update({ where: { id, userId }, data, include: noteInclude });
 
   await recordActivity(userId, updateAction(input), id, { type: "NOTE", title: updated.title });
+  scheduleIndex(id);
   return toNoteDto(updated);
 }
 

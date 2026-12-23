@@ -4,7 +4,7 @@ import { api } from "../../lib/api";
 import { invalidateResources } from "../resources/resource-api";
 import { DocumentViewerModal } from "../documents/DocumentModals";
 import { NoteLoader } from "./NoteLoader";
-import type { LibraryItem } from "./library.api";
+import type { LibraryItem, ResourceKind } from "./library.api";
 
 const PATHS = { NOTE: "notes", DOCUMENT: "documents", BOOKMARK: "bookmarks" } as const;
 
@@ -12,7 +12,7 @@ const PATHS = { NOTE: "notes", DOCUMENT: "documents", BOOKMARK: "bookmarks" } as
 export function useOpenResource() {
   const [open, setOpen] = useState<{ type: "NOTE" | "DOCUMENT"; id: string } | null>(null);
 
-  const openItem = (item: LibraryItem) => {
+  const openItem = (item: { type: ResourceKind; id: string; url?: string | null }) => {
     if (item.type === "BOOKMARK" && item.url) window.open(item.url, "_blank", "noopener,noreferrer");
     else if (item.type === "NOTE" || item.type === "DOCUMENT") setOpen({ type: item.type, id: item.id });
   };

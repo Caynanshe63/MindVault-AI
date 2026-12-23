@@ -108,7 +108,7 @@ export class GeminiProvider implements AiProvider {
       // Log the vendor's message server-side only; it can mention keys, quotas or project details.
       const detail = await res.text().catch(() => "");
       console.error(`Gemini ${path} -> ${res.status}: ${detail.slice(0, 500)}`);
-      if (res.status === 429) {
+      if (res.status === 429 || res.status === 503) {
         throw new HttpError(503, "AI_BUSY", "The AI service is busy right now. Please try again in a minute.");
       }
       throw new HttpError(502, "AI_PROVIDER_ERROR", "The AI service returned an error. Please try again.");

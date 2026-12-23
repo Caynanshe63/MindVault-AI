@@ -18,7 +18,7 @@ const envSchema = z.object({
     .trim()
     .optional()
     .transform((v) => v || undefined),
-  GEMINI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.5-flash-lite"),
   GEMINI_EMBEDDING_MODEL: z.string().trim().min(1).default("gemini-embedding-001"),
 }).refine((e) => !(e.NODE_ENV === "production" && e.AI_PROVIDER === "mock"), {
   message: "AI_PROVIDER=mock is not allowed in production",

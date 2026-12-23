@@ -91,7 +91,7 @@ Edit `server/.env`:
 | `PORT` | API port. Default: `4000` |
 | `STORAGE_DIR` | Folder for uploaded files. Default: `storage`. It must not be publicly served. |
 | `GEMINI_API_KEY` | Optional. Enables the AI features. Get a key at [Google AI Studio](https://aistudio.google.com/apikey). Without it the app runs with AI switched off. |
-| `GEMINI_MODEL` | Chat model. Default: `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Chat model. Default: `gemini-3.5-flash-lite`. Google retires older models for new keys; if chat returns a model error, set a current one here. |
 | `GEMINI_EMBEDDING_MODEL` | Embedding model. Default: `gemini-embedding-001` (stored at 768 dimensions) |
 | `AI_PROVIDER` | `gemini` (default), or `mock` for offline development and tests. `mock` is refused in production. |
 

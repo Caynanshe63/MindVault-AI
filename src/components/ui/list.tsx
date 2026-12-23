@@ -176,7 +176,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
-        <h1 className="text-3xl font-bold text-white">{title}</h1>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">{title}</h1>
         <p className="mt-2 text-sm text-slate-400">{subtitle}</p>
       </div>
       {action}

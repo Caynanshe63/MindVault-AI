@@ -11,7 +11,7 @@ import { ResourceRow } from "../features/library/ResourceItem";
 import { useOpenResource, useToggleFavorite } from "../features/library/useOpenResource";
 
 const selectClass =
-  "rounded-xl border border-slate-800 bg-slate-900 px-3 py-3 text-sm text-slate-300 outline-none focus:border-violet-500";
+  "w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-3 text-sm text-slate-300 outline-none focus:border-violet-500 sm:w-auto";
 
 /** The knowledge library. With `favoritesOnly` it doubles as the Favorites page. */
 function Library({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
@@ -62,7 +62,7 @@ function Library({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <select aria-label="Filter by collection" value={collectionId} onChange={(e) => setCollectionId(e.target.value)} className={selectClass}>
           <option value="">All collections</option>
           {collections.data?.map((c) => (

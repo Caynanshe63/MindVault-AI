@@ -46,7 +46,7 @@ function Dashboard() {
           {today} · {greeting()}
           {firstName ? `, ${firstName}` : ""}!
         </p>
-        <h1 className="text-3xl font-bold text-white">Your Knowledge Workspace</h1>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">Your Knowledge Workspace</h1>
         <p className="mt-2 text-slate-400">Everything you know, organized in one place.</p>
       </section>
 
@@ -81,7 +81,7 @@ function Dashboard() {
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* Recently updated */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 xl:col-span-2">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6 xl:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-white">Recently Updated</h2>
@@ -151,7 +151,7 @@ function Dashboard() {
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* Activity */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 xl:col-span-2">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6 xl:col-span-2">
           <div className="mb-2 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-white">Recent Activity</h2>

@@ -30,7 +30,7 @@ export function Modal({ title, description, onClose, children, size = "lg" }: Mo
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`my-auto w-full ${size === "md" ? "max-w-md" : "max-w-xl"} rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl`}
+        className={`my-auto w-full ${size === "md" ? "max-w-md" : "max-w-xl"} rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl sm:p-6`}
       >
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>

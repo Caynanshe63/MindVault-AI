@@ -20,7 +20,7 @@ import { formatDate, timeAgo } from "../lib/format";
 
 function Section({ icon, title, description, children, danger = false }: { icon: ReactNode; title: string; description: string; children: ReactNode; danger?: boolean }) {
   return (
-    <section className={`rounded-2xl border bg-slate-900 p-6 ${danger ? "border-red-500/30" : "border-slate-800"}`}>
+    <section className={`rounded-2xl border bg-slate-900 p-4 sm:p-6 ${danger ? "border-red-500/30" : "border-slate-800"}`}>
       <div className="mb-5 flex items-start gap-3">
         <div className={`rounded-lg p-2 ${danger ? "bg-red-500/10 text-red-400" : "bg-violet-500/10 text-violet-400"}`}>{icon}</div>
         <div>

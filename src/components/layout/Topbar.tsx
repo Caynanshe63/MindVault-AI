@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, Bell, ChevronDown, LogOut, Settings } from "lucide-react";
+import { Search, ChevronDown, LogOut, Menu, Settings } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCurrentUser, useLogout } from "../../features/auth/auth.api";
 import { useDismiss } from "../../hooks/useDismiss";
@@ -11,7 +11,7 @@ function initials(name: string | null, email: string) {
   return letters.toUpperCase();
 }
 
-function Topbar() {
+function Topbar({ onMenu, menuOpen: navOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const { data: user } = useCurrentUser();
   const logout = useLogout();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,7 +34,18 @@ function Topbar() {
   useDismiss(menuRef, menuOpen, () => setMenuOpen(false));
 
   return (
-    <header className="flex h-20 items-center justify-between border-b border-slate-800 bg-slate-950 px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-800 bg-slate-950/95 px-4 backdrop-blur sm:gap-4 sm:px-6 lg:h-20 lg:px-8">
+      {/* Mobile menu button */}
+      <button
+        type="button"
+        onClick={onMenu}
+        aria-label="Open menu"
+        aria-controls="app-sidebar"
+        aria-expanded={navOpen}
+        className="-ml-1 rounded-lg p-2 text-slate-300 hover:bg-slate-800 hover:text-white lg:hidden"
+      >
+        <Menu size={22} />
+      </button>
 
       {/* Search */}
       <form
@@ -46,90 +57,73 @@ function Topbar() {
           if (searchRef.current) searchRef.current.value = "";
           searchRef.current?.blur();
         }}
-        className="flex w-full max-w-md items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 focus-within:border-violet-500"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 focus-within:border-violet-500 sm:max-w-md sm:px-4 lg:py-3"
       >
-        <Search size={19} className="text-slate-400" />
-
+        <Search size={18} className="shrink-0 text-slate-400" />
         <input
           ref={searchRef}
           type="search"
           aria-label="Search your knowledge"
           placeholder="Search your knowledge..."
-          className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+          className="w-full min-w-0 bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
         />
-
-        <kbd className="text-xs text-slate-500">Ctrl K</kbd>
+        <kbd className="hidden shrink-0 text-xs text-slate-500 md:inline">Ctrl K</kbd>
       </form>
 
-      {/* Right Section */}
-      <div className="ml-6 flex items-center gap-6">
+      {/* Profile */}
+      {user && (
+        <div className="relative ml-auto shrink-0" ref={menuRef}>
+          <button
+            type="button"
+            className="flex items-center gap-3"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label="Account menu"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white lg:h-10 lg:w-10">
+              {initials(user.name, user.email)}
+            </div>
 
-        {/* Notifications */}
-        <button className="relative text-slate-400 transition hover:text-white" aria-label="Notifications">
-          <Bell size={21} />
-        </button>
+            <div className="hidden text-left md:block">
+              <p className="max-w-40 truncate text-sm font-medium text-white">{user.name ?? user.email}</p>
+              <p className="text-xs text-slate-400">{user.plan === "PRO" ? "Pro Plan" : "Free Plan"}</p>
+            </div>
 
-        {/* Profile */}
-        {user && (
-          <div className="relative" ref={menuRef}>
-            <button
-              className="flex items-center gap-3"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white">
-                {initials(user.name, user.email)}
+            <ChevronDown size={16} className={`hidden text-slate-400 transition sm:block ${menuOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          {menuOpen && (
+            <div role="menu" className="absolute right-0 z-20 mt-3 w-60 overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-xl">
+              <div className="border-b border-slate-800 px-4 py-3">
+                <p className="truncate text-sm font-medium text-white">{user.name}</p>
+                <p className="truncate text-xs text-slate-400">{user.email}</p>
               </div>
 
-              <div className="hidden text-left sm:block">
-                <p className="max-w-40 truncate text-sm font-medium text-white">
-                  {user.name ?? user.email}
-                </p>
-
-                <p className="text-xs text-slate-400">
-                  {user.plan === "PRO" ? "Pro Plan" : "Free Plan"}
-                </p>
-              </div>
-
-              <ChevronDown size={16} className={`text-slate-400 transition ${menuOpen ? "rotate-180" : ""}`} />
-            </button>
-
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 z-20 mt-3 w-60 overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-xl"
+              <Link
+                to="/settings"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
               >
-                <div className="border-b border-slate-800 px-4 py-3">
-                  <p className="truncate text-sm font-medium text-white">{user.name}</p>
-                  <p className="truncate text-xs text-slate-400">{user.email}</p>
-                </div>
+                <Settings size={16} />
+                Settings
+              </Link>
 
-                <Link
-                  to="/settings"
-                  role="menuitem"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
-                >
-                  <Settings size={16} />
-                  Settings
-                </Link>
-
-                <button
-                  role="menuitem"
-                  onClick={() => logout.mutate()}
-                  disabled={logout.isPending}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:bg-slate-800 hover:text-red-300 disabled:opacity-60"
-                >
-                  <LogOut size={16} />
-                  {logout.isPending ? "Logging out..." : "Log out"}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
-      </div>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => logout.mutate()}
+                disabled={logout.isPending}
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:bg-slate-800 hover:text-red-300 disabled:opacity-60"
+              >
+                <LogOut size={16} />
+                {logout.isPending ? "Logging out..." : "Log out"}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 }

@@ -58,7 +58,7 @@ function Notes() {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-bold text-white">My Notes</h1>
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">My Notes</h1>
           <p className="mt-2 text-sm text-slate-400">
             Capture your thoughts, organize your ideas, and build your knowledge.
           </p>
@@ -97,7 +97,7 @@ function Notes() {
             />
           </div>
 
-          <div role="tablist" aria-label="Filter notes" className="flex gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1">
+          <div role="tablist" aria-label="Filter notes" className="flex flex-wrap gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1">
             {FILTERS.map((f) => (
               <button
                 key={f.value}

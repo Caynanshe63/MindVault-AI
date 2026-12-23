@@ -1,0 +1,31 @@
+# Render Blueprint: one free web service serving both the API and the built React app.
+# Render: New > Blueprint > pick this repository. It asks for the values marked `sync: false`.
+services:
+  - type: web
+    name: mindvault-ai
+    runtime: node
+    plan: free
+    region: frankfurt # same region as the Neon database
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build && cd server && npm ci --include=dev && npm run build
+    # Applies pending database migrations, then starts the API (free plans have no pre-deploy step).
+    startCommand: cd server && npm run start:prod
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon pooled connection string
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: STORAGE_DRIVER
+        value: database # the free plan's disk is wiped on every deploy and restart
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite

@@ -1,8 +1,10 @@
 import { mkdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
-import { createReadStream, type ReadStream } from "node:fs";
+import { createReadStream } from "node:fs";
+import { Readable } from "node:stream";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { env } from "../config/env.js";
+import { prisma } from "./prisma.js";
 
 /**
  * File storage behind one small interface, so local disk (development) can be swapped
@@ -11,7 +13,7 @@ import { env } from "../config/env.js";
 export interface FileStorage {
   put(key: string, data: Buffer): Promise<void>;
   read(key: string): Promise<Buffer>;
-  stream(key: string): ReadStream;
+  stream(key: string): Readable;
   delete(key: string): Promise<void>;
 }
 
@@ -58,4 +60,42 @@ class LocalDiskStorage implements FileStorage {
   }
 }
 
-export const storage: FileStorage = new LocalDiskStorage(env.STORAGE_DIR);
+/**
+ * Keeps file bytes in Postgres. Meant for hosts whose disk is wiped on every restart
+ * (e.g. free web services); fine for a beta, move to S3/R2 once files add up.
+ */
+class DatabaseStorage implements FileStorage {
+  private userIdOf(key: string): string {
+    if (!KEY_PATTERN.test(key)) throw new Error(`Invalid storage key: ${key}`);
+    return key.split("/")[0]!;
+  }
+
+  async put(key: string, data: Buffer) {
+    // create (not upsert): like the disk driver, an existing file is never overwritten.
+    await prisma.storedFile.create({ data: { key, userId: this.userIdOf(key), data: new Uint8Array(data), sizeBytes: data.length } });
+  }
+
+  async read(key: string) {
+    this.userIdOf(key);
+    const file = await prisma.storedFile.findUnique({ where: { key }, select: { data: true } });
+    if (!file) throw Object.assign(new Error("File not found"), { code: "ENOENT" });
+    return Buffer.from(file.data);
+  }
+
+  stream(key: string) {
+    const read = () => this.read(key);
+    return Readable.from(
+      (async function* () {
+        yield await read();
+      })(),
+    );
+  }
+
+  async delete(key: string) {
+    this.userIdOf(key);
+    await prisma.storedFile.deleteMany({ where: { key } });
+  }
+}
+
+export const storage: FileStorage =
+  env.STORAGE_DRIVER === "database" ? new DatabaseStorage() : new LocalDiskStorage(env.STORAGE_DIR);

@@ -94,6 +94,7 @@ model User {
   conversations Conversation[]
   activities    Activity[]
   usageRecords  UsageRecord[]
+  storedFiles   StoredFile[]
 }
 
 model Session {
@@ -343,4 +344,17 @@ model UsageRecord {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, kind, createdAt])
+}
+
+/// Uploaded file bytes, for hosts without a persistent disk (STORAGE_DRIVER=database).
+model StoredFile {
+  key       String   @id // "<userId>/<uuid>", same keys as disk storage
+  userId    String
+  data      Bytes
+  sizeBytes Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

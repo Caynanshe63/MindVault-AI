@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import { env } from "./config/env.js";
+import { env, isProduction } from "./config/env.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { notesRouter } from "./modules/notes/notes.routes.js";
@@ -43,8 +45,40 @@ export function createApp() {
   app.use("/api/account", accountRouter);
   app.use("/api/ai", aiRouter);
 
+  if (isProduction) serveFrontend(app);
+
   app.use(notFoundHandler);
   app.use(errorHandler);
 
   return app;
+}
+
+/**
+ * In production the API also serves the built React app, so the whole product is one
+ * service on one origin (no CORS, first-party cookies). Hashed assets cache forever;
+ * index.html is always revalidated so a deploy reaches users immediately.
+ */
+function serveFrontend(app: express.Express) {
+  const root = path.resolve(env.STATIC_DIR);
+  const indexHtml = path.join(root, "index.html");
+  if (!existsSync(indexHtml)) {
+    console.warn(`No frontend build at ${root}; serving the API only.`);
+    return;
+  }
+
+  app.use(
+    express.static(root, {
+      index: false,
+      setHeaders: (res, file) => {
+        res.setHeader("Cache-Control", file.includes(`${path.sep}assets${path.sep}`) ? "public, max-age=31536000, immutable" : "no-cache");
+      },
+    }),
+  );
+
+  // Client-side routes (/notes, /ai-assistant, ...) all load the app shell.
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api/")) return next();
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(indexHtml);
+  });
 }

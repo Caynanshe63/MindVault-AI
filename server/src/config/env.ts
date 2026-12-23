@@ -5,10 +5,15 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.url(),
-  CLIENT_URL: z.url().default("http://localhost:5173"),
+  /** The app's public origin. On Render it defaults to the service URL Render provides. */
+  CLIENT_URL: z.url().default(process.env.RENDER_EXTERNAL_URL ?? "http://localhost:5173"),
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
   /** Uploaded files live here, outside any publicly served directory. */
   STORAGE_DIR: z.string().default("storage"),
+  /** "local" keeps files on disk; "database" keeps them in Postgres for hosts without a persistent disk. */
+  STORAGE_DRIVER: z.enum(["local", "database"]).default("local"),
+  /** Built frontend to serve from the API in production (one service, one origin). */
+  STATIC_DIR: z.string().default("../dist"),
 
   /** AI provider. "mock" is a deterministic offline stand-in for development and tests only. */
   AI_PROVIDER: z.enum(["gemini", "mock"]).default("gemini"),

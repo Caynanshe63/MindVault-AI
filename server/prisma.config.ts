@@ -9,7 +9,9 @@ function resolveMigrationUrl(): string {
   if (explicit) return explicit;
 
   const pooled = process.env.DATABASE_URL;
-  if (!pooled) throw new Error("DATABASE_URL is not set");
+  // `prisma generate` (run on npm install, also in CI) needs no database; a placeholder lets it run,
+  // while migrate commands fail with a connection error that names this host.
+  if (!pooled) return "postgresql://DATABASE_URL-is-not-set@localhost:5432/unset";
 
   const url = new URL(pooled);
   url.hostname = url.hostname.replace("-pooler.", ".");

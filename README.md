@@ -90,6 +90,7 @@ Edit `server/.env`:
 | `CLIENT_URL` | Frontend origin. Default: `http://localhost:5173` |
 | `PORT` | API port. Default: `4000` |
 | `STORAGE_DIR` | Folder for uploaded files. Default: `storage`. It must not be publicly served. |
+| `STORAGE_DRIVER` | `local` (default) keeps files in `STORAGE_DIR`. `database` keeps them in PostgreSQL, for hosts whose disk is wiped on restart. |
 | `GEMINI_API_KEY` | Optional. Enables the AI features. Get a key at [Google AI Studio](https://aistudio.google.com/apikey). Without it the app runs with AI switched off. |
 | `GEMINI_MODEL` | Chat model. Default: `gemini-3.5-flash-lite`. Google retires older models for new keys; if chat returns a model error, set a current one here. |
 | `GEMINI_EMBEDDING_MODEL` | Embedding model. Default: `gemini-embedding-001` (stored at 768 dimensions) |
@@ -155,6 +156,25 @@ npm test
 - Test users have `@test.mindvault.local` emails and are deleted before and after each run.
 - To keep test data out of your development database, create `server/.env.test` with a `DATABASE_URL` for a separate database (for example a Neon branch). Apply the migrations to that database once before the first run. `.env.test` is gitignored.
 
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lints, type-checks and builds both apps on every push. It also runs the integration tests if the repository has a `TEST_DATABASE_URL` secret pointing at a separate database.
+
+## Deployment
+
+The app deploys as **one web service**: in production the Express API also serves the built React app, so everything shares one origin. [`render.yaml`](render.yaml) describes it for [Render](https://render.com)'s free plan.
+
+1. Push this repository to GitHub.
+2. On Render, choose **New → Blueprint** and select the repository.
+3. Fill in the values Render asks for:
+   - `DATABASE_URL`: your Neon pooled connection string
+   - `GEMINI_API_KEY`: optional; leave it empty to run without AI
+4. Deploy. The start command applies database migrations, then starts the server. Render provides HTTPS and an `https://<name>.onrender.com` address. `CLIENT_URL` is taken from that address automatically.
+
+Notes on the free plan:
+
+- The service sleeps after 15 minutes without traffic, so the first request afterwards takes about 30 seconds. An uptime monitor that calls `/api/health` every few minutes keeps it awake and alerts you when it goes down. The free plan's monthly hours cover one service running all month.
+- The disk is wiped on every deploy and restart, so `render.yaml` sets `STORAGE_DRIVER=database` and uploaded files are stored in PostgreSQL. This suits a beta. Move files to S3-compatible storage as they grow.
+- Neon keeps a short point-in-time restore window on its free plan. Check your project's history retention, and take regular `pg_dump` backups for anything you can't lose.
+
 ## Security
 
 - Passwords are hashed with **argon2id**.
@@ -177,7 +197,8 @@ npm test
 - [ ] More AI note tools: rewrite, extract key points, generate questions, related-note suggestions
 - [ ] Streaming AI answers
 - [ ] Email verification and password reset
-- [ ] S3-compatible file storage for production
 - [x] API integration tests (security, isolation, resources, documents, AI)
+- [x] One-service deployment on Render with HTTPS, CI on GitHub Actions
+- [ ] S3-compatible file storage
+- [ ] Error tracking and automated database backups
 - [ ] Frontend and end-to-end browser tests
-- [ ] Deployment: Docker, Nginx, HTTPS, CI, monitoring, backups

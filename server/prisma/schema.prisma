@@ -9,6 +9,10 @@ generator client {
   provider        = "prisma-client"
   output          = "../src/generated/prisma"
   previewFeatures = ["postgresqlExtensions"]
+  // Explicit, so generation does not depend on finding tsconfig.json (it is absent
+  // when the Docker build runs `npm ci`): compiled output must import "./x.js".
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {

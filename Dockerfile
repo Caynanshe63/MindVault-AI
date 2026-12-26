@@ -3,6 +3,10 @@
 
 # ---- build ----
 FROM node:24-slim AS build
+# Same OpenSSL as the runtime image, so Prisma downloads the matching engine at install time
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 # Frontend dependencies
@@ -27,11 +31,12 @@ RUN apt-get update \
 
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/server/package.json /app/server/prisma.config.ts ./server/
-COPY --from=build /app/server/prisma ./server/prisma
-COPY --from=build /app/server/node_modules ./server/node_modules
-COPY --from=build /app/server/dist ./server/dist
+# Owned by the unprivileged user: the Prisma CLI may write engine files at runtime
+COPY --chown=node:node --from=build /app/dist ./dist
+COPY --chown=node:node --from=build /app/server/package.json /app/server/prisma.config.ts ./server/
+COPY --chown=node:node --from=build /app/server/prisma ./server/prisma
+COPY --chown=node:node --from=build /app/server/node_modules ./server/node_modules
+COPY --chown=node:node --from=build /app/server/dist ./server/dist
 
 WORKDIR /app/server
 USER node

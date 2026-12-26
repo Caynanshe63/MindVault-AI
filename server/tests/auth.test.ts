@@ -111,6 +111,23 @@ describe("request protection", () => {
     expect(res.status).toBe(403);
   });
 
+  it("accepts requests from the app's own host (production serves the frontend itself)", async () => {
+    const u = await newUser("samehost");
+    const ok = await u.agent
+      .post("/api/notes")
+      .set("Host", "mindvault.example.app")
+      .set("Origin", "https://mindvault.example.app")
+      .send({ title: "same host", content: "", tagIds: [] });
+    expect(ok.status).toBe(201);
+
+    const evil = await u.agent
+      .post("/api/notes")
+      .set("Host", "mindvault.example.app")
+      .set("Origin", "https://mindvault.example.app.evil.com")
+      .send({ title: "x", content: "", tagIds: [] });
+    expect(evil.status).toBe(403);
+  });
+
   it("returns 404 JSON for unknown routes", async () => {
     const res = await request(app).get("/api/nope");
     expect(res.status).toBe(404);

@@ -1,0 +1,20 @@
+# Never bake secrets into the image
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Rebuilt inside the image
+node_modules
+**/node_modules
+dist
+**/dist
+server/src/generated
+
+# Local data and tooling
+server/storage
+server/.test-storage
+.git
+.github
+.vscode
+*.log

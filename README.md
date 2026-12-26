@@ -160,7 +160,27 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lints, t
 
 ## Deployment
 
-The app deploys as **one web service**: in production the Express API also serves the built React app, so everything shares one origin. [`render.yaml`](render.yaml) describes it for [Render](https://render.com)'s free plan.
+The app deploys as **one web service**: in production the Express API also serves the built React app, so everything shares one origin. The [`Dockerfile`](Dockerfile) builds that service for any container host. The image runs pending database migrations on start, listens on port `8000`, and never contains `.env` files.
+
+### Koyeb (free instance)
+
+1. Push this repository to GitHub.
+2. On [Koyeb](https://app.koyeb.com), create a **Web Service** from the GitHub repository and choose the **Dockerfile** builder.
+3. Pick the free instance and the **Frankfurt** region, near the Neon database. The exposed port is `8000` and the health check path is `/api/health`.
+4. Add environment variables. Store `DATABASE_URL`, `SESSION_SECRET` and `GEMINI_API_KEY` as Koyeb secrets.
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Neon pooled connection string |
+   | `SESSION_SECRET` | A random string of at least 32 characters |
+   | `STORAGE_DRIVER` | `database` (the container's disk does not persist) |
+   | `GEMINI_API_KEY` | Optional; enables AI |
+
+5. Deploy. Koyeb provides HTTPS at `https://<app>-<org>.koyeb.app`. `CLIENT_URL` is not needed, because the server accepts requests from its own host.
+
+### Render
+
+[`render.yaml`](render.yaml) describes the same service for [Render](https://render.com)'s free plan:
 
 1. Push this repository to GitHub.
 2. On Render, choose **New → Blueprint** and select the repository.

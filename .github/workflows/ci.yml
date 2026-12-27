@@ -47,3 +47,41 @@ jobs:
       - name: Integration tests
         if: env.DATABASE_URL != ''
         run: npm test
+
+  # Builds the same image container hosts (Back4App...) build, then boots it against a
+  # throwaway Postgres with pgvector: migrations must apply and the app must answer.
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mindvault
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t mindvault .
+      - name: Start container
+        run: |
+          docker run -d --name app --network host \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mindvault \
+            -e SESSION_SECRET=ci-only-secret-that-is-long-enough-1234567890 \
+            -e STORAGE_DRIVER=database \
+            mindvault
+      - name: Wait for /api/health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/api/health; then echo; break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/api/health | grep -q '"database":"up"'
+          curl -fsS -o /dev/null -w "frontend %{http_code}\n" http://localhost:8000/
+          curl -fsS -o /dev/null -w "spa route %{http_code}\n" http://localhost:8000/insights
+      - name: Container logs
+        if: always()
+        run: docker logs app

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Bookmark, Clock, FileText, Files, FolderOpen, HardDrive, Plus, Sparkles, Star, Link2 } from "lucide-react";
+import { ArrowUpRight, Bookmark, Clock, FileText, Files, Flame, FolderOpen, HardDrive, Plus, Sparkles, Star, Link2 } from "lucide-react";
 import { useCurrentUser } from "../features/auth/auth.api";
 import { useDashboard } from "../features/dashboard/dashboard.api";
+import { useInsights } from "../features/insights/insights.api";
+import { RediscoverCard } from "../features/insights/RediscoverCard";
 import { ActivityRow } from "../features/dashboard/ActivityRow";
 import { ResourceRow } from "../features/library/ResourceItem";
 import { useOpenResource } from "../features/library/useOpenResource";
@@ -46,9 +48,14 @@ function Dashboard() {
           {today} · {greeting()}
           {firstName ? `, ${firstName}` : ""}!
         </p>
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">Your Knowledge Workspace</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">Your Knowledge Workspace</h1>
+          <StreakPill />
+        </div>
         <p className="mt-2 text-slate-400">Everything you know, organized in one place.</p>
       </section>
+
+      {!empty && <RediscoverCard />}
 
       {isError && <LoadError message={error.message} onRetry={() => void refetch()} />}
 
@@ -231,6 +238,26 @@ function Dashboard() {
       {quick === "document" && <UploadDocumentModal maxFileBytes={undefined} onClose={() => setQuick(null)} />}
       {quick === "bookmark" && <BookmarkFormModal bookmark={null} onClose={() => setQuick(null)} />}
     </div>
+  );
+}
+
+/** Today's streak, linking to Insights: a small daily reason to come back. */
+function StreakPill() {
+  const { data } = useInsights();
+  if (!data) return null;
+  const { current, activeToday } = data.streak;
+  return (
+    <Link
+      to="/insights"
+      className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition ${
+        current > 0 ? "border-orange-500/40 bg-orange-500/10 text-orange-200 hover:bg-orange-500/20" : "border-slate-700 text-slate-300 hover:bg-slate-800"
+      }`}
+      title={current > 0 && !activeToday ? "Add something today to keep your streak" : "See your insights"}
+    >
+      <Flame size={16} className={current > 0 ? "text-orange-400" : "text-slate-500"} />
+      {current > 0 ? `${current}-day streak` : "Start a streak"}
+      {current > 0 && !activeToday && <span className="h-2 w-2 rounded-full bg-orange-400" aria-label="Not yet active today" />}
+    </Link>
   );
 }
 

@@ -8,7 +8,8 @@ export default defineConfig({
   server: {
     // Same-origin API calls in development: the session cookie stays first-party.
     proxy: {
-      '/api': 'http://localhost:4000',
+      // API_PROXY lets a second dev server point at another API port.
+      '/api': process.env.API_PROXY ?? 'http://localhost:4000',
     },
   },
 })

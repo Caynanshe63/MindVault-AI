@@ -45,7 +45,7 @@ export type ListParams = {
 /** Any change to a resource can move counts on every other page, so refresh them all. */
 export function invalidateResources(queryClient: QueryClient) {
   return Promise.all(
-    ["notes", "bookmarks", "documents", "library", "dashboard", "collections", "tags", "activity"].map((key) =>
+    ["notes", "bookmarks", "documents", "library", "dashboard", "collections", "tags", "activity", "insights", "rediscover"].map((key) =>
       queryClient.invalidateQueries({ queryKey: [key] }),
     ),
   );

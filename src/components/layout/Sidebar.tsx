@@ -12,11 +12,13 @@ import {
   Files,
   Star,
   History,
+  ChartNoAxesColumn,
   X,
 } from "lucide-react";
 
 const navigation = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
+  { name: "Insights", path: "/insights", icon: ChartNoAxesColumn },
   { name: "My Notes", path: "/notes", icon: FileText },
   { name: "Knowledge Library", path: "/library", icon: Library },
   { name: "Collections", path: "/collections", icon: Folder },

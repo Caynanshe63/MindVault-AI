@@ -15,6 +15,7 @@ const Bookmarks = lazy(() => import("./pages/Bookmarks"));
 const Activity = lazy(() => import("./pages/Activity"));
 const Settings = lazy(() => import("./pages/Settings"));
 const AiAssistant = lazy(() => import("./pages/AiAssistant"));
+const Insights = lazy(() => import("./pages/Insights"));
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
             <Route path="/documents" element={<Documents />} />
             <Route path="/bookmarks" element={<Bookmarks />} />
             <Route path="/activity" element={<Activity />} />
+            <Route path="/insights" element={<Insights />} />
             <Route path="/ai-assistant" element={<AiAssistant />} />
             <Route path="/settings" element={<Settings />} />
           </Route>

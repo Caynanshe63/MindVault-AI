@@ -22,6 +22,11 @@ datasource db {
 
 // ───────────────────────── Enums ─────────────────────────
 
+enum Role {
+  USER
+  ADMIN
+}
+
 enum Plan {
   FREE
   PRO
@@ -86,6 +91,9 @@ model User {
   name            String?
   avatarUrl       String?
   emailVerifiedAt DateTime?
+  role            Role      @default(USER)
+  /// Set by an admin: the user cannot log in and every session stops working.
+  disabledAt      DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 

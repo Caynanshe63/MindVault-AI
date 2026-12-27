@@ -43,7 +43,8 @@ export async function validateSessionToken(token: string) {
   if (!session) return null;
 
   const now = Date.now();
-  if (session.expiresAt.getTime() <= now) {
+  // A disabled account loses every session at once.
+  if (session.expiresAt.getTime() <= now || session.user.disabledAt) {
     await prisma.session.delete({ where: { id } }).catch(() => {});
     return null;
   }

@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useCurrentUser } from "../../features/auth/auth.api";
 import {
   LayoutDashboard,
   FileText,
@@ -14,6 +15,7 @@ import {
   History,
   ChartNoAxesColumn,
   X,
+  ShieldCheck,
 } from "lucide-react";
 
 const navigation = [
@@ -41,6 +43,7 @@ type SidebarProps = {
 };
 
 function Sidebar({ open, onClose }: SidebarProps) {
+  const { data: user } = useCurrentUser();
   return (
     <>
       {/* Backdrop behind the mobile drawer */}
@@ -98,6 +101,16 @@ function Sidebar({ open, onClose }: SidebarProps) {
             <Sparkles size={19} />
             <span>AI Assistant</span>
           </NavLink>
+
+          {user?.role === "ADMIN" && (
+            <>
+              <p className="mb-3 mt-8 text-xs font-semibold uppercase tracking-wider text-slate-500">Admin</p>
+              <NavLink to="/admin" className={linkClass}>
+                <ShieldCheck size={19} />
+                <span>Admin Panel</span>
+              </NavLink>
+            </>
+          )}
         </nav>
 
         {/* Settings */}

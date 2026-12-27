@@ -10,6 +10,7 @@ export type User = {
   avatarUrl: string | null;
   emailVerified: boolean;
   plan: "FREE" | "PRO";
+  role: "USER" | "ADMIN";
   createdAt: string;
 };
 

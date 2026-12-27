@@ -37,3 +37,9 @@ export function getAuthUser(req: Parameters<RequestHandler>[0]): AuthUser {
   if (!req.auth) throw HttpError.unauthorized();
   return req.auth.user;
 }
+
+/** For /api/admin: a signed-in user whose role is ADMIN. Mount after `requireAuth`. */
+export const requireAdmin: RequestHandler = (req, _res, next) => {
+  if (getAuthUser(req).role !== "ADMIN") throw HttpError.forbidden("Admins only");
+  next();
+};

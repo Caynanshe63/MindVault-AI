@@ -2,7 +2,7 @@ import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AppLayout from "./components/layout/AppLayout";
-import { ProtectedRoute, PublicOnlyRoute } from "./features/auth/route-guards";
+import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from "./features/auth/route-guards";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -16,6 +16,7 @@ const Activity = lazy(() => import("./pages/Activity"));
 const Settings = lazy(() => import("./pages/Settings"));
 const AiAssistant = lazy(() => import("./pages/AiAssistant"));
 const Insights = lazy(() => import("./pages/Insights"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 function App() {
   return (
@@ -40,6 +41,9 @@ function App() {
             <Route path="/insights" element={<Insights />} />
             <Route path="/ai-assistant" element={<AiAssistant />} />
             <Route path="/settings" element={<Settings />} />
+            <Route element={<AdminRoute />}>
+              <Route path="/admin" element={<Admin />} />
+            </Route>
           </Route>
         </Route>
 

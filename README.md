@@ -25,6 +25,9 @@ The app works fully without AI. AI is an extra layer on top: without an API key,
 | **AI Assistant** | Ask questions in plain language and get answers drawn from your own notes, documents and links, with numbered source references (including PDF page numbers). Conversations are saved. Limit a question to one collection. |
 | **AI summaries & search** | Summarize any note or document. Search by meaning, so results match even when the words differ. |
 | **Plan limits** | Storage, upload size and daily AI request limits per plan (Free / Pro), enforced on the server |
+| **Insights** | Activity heatmap for the past year, current and longest streak, how your vault grows month by month, your busiest weekdays, words written and top tags |
+| **Daily Rediscover** | Each day the dashboard brings back one item you saved a while ago, with related items from your vault |
+| **Admin panel** | Admins see all users and overall usage, search accounts, change a plan, give or remove admin access, disable an account (signs it out everywhere and blocks login) or delete it. Admins see counts and activity types, never the content of anyone's notes. |
 
 ## Tech stack
 
@@ -132,6 +135,17 @@ Open http://localhost:5173 and create an account. In development, Vite proxies `
 | server | `npm test` | Run the API test suite |
 | server | `npm run db:deploy` | Apply database migrations |
 | server | `npm run db:studio` | Open Prisma Studio to browse the data |
+
+## Admin access
+
+Every new account is a regular user. To make an existing account an admin, run this from `server/` (it uses the `DATABASE_URL` in `server/.env`):
+
+```bash
+npm run admin:grant -- someone@example.com            # make admin
+npm run admin:grant -- someone@example.com --revoke   # remove admin
+```
+
+Admins then see **Admin Panel** in the sidebar (`/admin`). The server refuses changes that would leave no active admin, and an admin cannot disable or demote their own account.
 
 ## Tests
 

@@ -2,7 +2,7 @@ import { hash, verify } from "@node-rs/argon2";
 import { prisma } from "../../lib/prisma.js";
 import { HttpError } from "../../lib/http-error.js";
 import { isUniqueViolation } from "../../lib/validation.js";
-import type { Plan, Subscription, User } from "../../generated/prisma/client.js";
+import type { Plan, Role, Subscription, User } from "../../generated/prisma/client.js";
 import type { LoginInput, RegisterInput } from "./auth.schemas.js";
 
 // OWASP-recommended argon2id parameters (argon2id is the library default).
@@ -25,6 +25,7 @@ export type AuthUser = {
   avatarUrl: string | null;
   emailVerified: boolean;
   plan: Plan;
+  role: Role;
   createdAt: Date;
 };
 
@@ -36,6 +37,7 @@ export function toAuthUser(user: User & { subscription: Subscription | null }): 
     avatarUrl: user.avatarUrl,
     emailVerified: user.emailVerifiedAt !== null,
     plan: user.subscription?.plan ?? "FREE",
+    role: user.role,
     createdAt: user.createdAt,
   };
 }
@@ -75,5 +77,7 @@ export async function authenticateUser(input: LoginInput): Promise<AuthUser> {
     : await verify(await getDummyHash(), input.password).then(() => false);
 
   if (!user || !valid) throw HttpError.unauthorized("Invalid email or password");
+  // Only after the password matched, so this does not reveal which emails are disabled.
+  if (user.disabledAt) throw HttpError.forbidden("This account has been disabled. Contact support.");
   return toAuthUser(user);
 }

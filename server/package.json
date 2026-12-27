@@ -15,7 +15,8 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "test:watch": "vitest",
-    "start:prod": "prisma migrate deploy && node dist/index.js"
+    "start:prod": "prisma migrate deploy && node dist/index.js",
+    "admin:grant": "tsx --env-file-if-exists=.env scripts/grant-admin.ts"
   },
   "type": "module",
   "dependencies": {

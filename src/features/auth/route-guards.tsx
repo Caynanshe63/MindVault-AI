@@ -48,3 +48,10 @@ export function PublicOnlyRoute() {
 
   return <Outlet />;
 }
+
+/** Admin pages: everyone else is sent back to the dashboard. Mount inside ProtectedRoute. */
+export function AdminRoute() {
+  const { data: user } = useCurrentUser();
+  if (user?.role !== "ADMIN") return <Navigate to="/" replace />;
+  return <Outlet />;
+}

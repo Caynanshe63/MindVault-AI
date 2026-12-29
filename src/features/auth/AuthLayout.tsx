@@ -52,7 +52,7 @@ export function Field({ id, label, error, children }: FieldProps) {
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 aria-[invalid=true]:border-red-500";
+  "w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 aria-[invalid=true]:border-red-500";
 
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;

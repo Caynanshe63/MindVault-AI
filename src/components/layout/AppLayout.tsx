@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
+import MobileNav from "./MobileNav";
 
 function AppLayout() {
   const [navOpen, setNavOpen] = useState(false);
@@ -34,13 +35,16 @@ function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setNavOpen(true)} menuOpen={navOpen} />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        {/* Bottom padding keeps content clear of the mobile tab bar. */}
+        <main className="flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:p-8">
           {/* Pages are code-split; keep the shell visible while one loads. */}
           <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-900" />}>
             <Outlet />
           </Suspense>
         </main>
       </div>
+
+      <MobileNav onMenu={() => setNavOpen(true)} menuOpen={navOpen} />
     </div>
   );
 }

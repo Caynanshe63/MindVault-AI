@@ -41,11 +41,11 @@ export function NoteCard({ note, onEdit, onPatch, onDelete }: NoteCardProps) {
 
   return (
     <article
-      className={`group relative flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-violet-500/50 ${
+      className={`group relative flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-violet-500/50 sm:p-5 ${
         archived ? "opacity-75" : ""
       }`}
     >
-      <div className="mb-5 flex items-start justify-between">
+      <div className="mb-3 flex items-start justify-between sm:mb-5">
         <div className="flex min-w-0 items-center gap-2">
           <div className="rounded-lg bg-violet-500/10 p-2 text-violet-400">
             <FileText size={19} />
@@ -53,7 +53,7 @@ export function NoteCard({ note, onEdit, onPatch, onDelete }: NoteCardProps) {
           {note.category && <span className="truncate text-xs text-slate-400">{note.category}</span>}
         </div>
 
-        <div className="flex items-center gap-2 text-slate-500">
+        <div className="-mr-2 -mt-1 flex items-center gap-0.5 text-slate-500">
           {note.isPinned && <Pin size={16} className="text-blue-400" aria-label="Pinned" />}
 
           <button
@@ -61,7 +61,7 @@ export function NoteCard({ note, onEdit, onPatch, onDelete }: NoteCardProps) {
             onClick={() => onPatch(note.id, { isFavorite: !note.isFavorite })}
             aria-label={note.isFavorite ? "Remove from favorites" : "Add to favorites"}
             aria-pressed={note.isFavorite}
-            className="transition hover:scale-110"
+            className="flex size-9 items-center justify-center rounded-lg transition hover:bg-slate-800"
           >
             <Star size={17} className={note.isFavorite ? "fill-yellow-500 text-yellow-500" : "text-slate-500"} />
           </button>
@@ -73,7 +73,7 @@ export function NoteCard({ note, onEdit, onPatch, onDelete }: NoteCardProps) {
               aria-label="Note options"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              className="rounded-lg p-1 transition hover:bg-slate-800 hover:text-white"
+              className="flex size-9 items-center justify-center rounded-lg transition hover:bg-slate-800 hover:text-white"
             >
               <MoreHorizontal size={19} />
             </button>

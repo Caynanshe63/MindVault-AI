@@ -60,16 +60,16 @@ function Dashboard() {
       {isError && <LoadError message={error.message} onRetry={() => void refetch()} />}
 
       {/* Statistics */}
-      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
         {stats.map(({ title, value, icon: Icon, to }) => (
-          <Link key={title} to={to} className="group rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-violet-500/50">
+          <Link key={title} to={to} className="group rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-violet-500/50 sm:p-5">
             <div className="flex items-center justify-between">
-              <div className="rounded-xl bg-violet-500/10 p-3 text-violet-400">
-                <Icon size={22} />
+              <div className="rounded-xl bg-violet-500/10 p-2.5 text-violet-400 sm:p-3">
+                <Icon size={20} />
               </div>
               <ArrowUpRight size={18} className="text-slate-500 transition group-hover:text-violet-400" />
             </div>
-            <p className="mt-5 text-3xl font-bold text-white">
+            <p className="mt-3 text-2xl font-bold text-white sm:mt-5 sm:text-3xl">
               {value ?? <span className="inline-block h-8 w-12 animate-pulse rounded bg-slate-800" />}
             </p>
             <p className="mt-1 text-sm font-medium text-slate-300">{title}</p>

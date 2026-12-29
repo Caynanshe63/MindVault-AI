@@ -62,7 +62,7 @@ function Library({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <select aria-label="Filter by collection" value={collectionId} onChange={(e) => setCollectionId(e.target.value)} className={selectClass}>
           <option value="">All collections</option>
           {collections.data?.map((c) => (
@@ -79,13 +79,13 @@ function Library({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
             </option>
           ))}
         </select>
-        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as LibraryParams["sort"])} className={selectClass}>
+        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as LibraryParams["sort"])} className={`${selectClass} col-span-2`}>
           <option value="updated">Recently updated</option>
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="title">Title A–Z</option>
         </select>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-400">
+        <label className="col-span-2 flex cursor-pointer items-center gap-2 text-sm text-slate-400">
           <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} className="accent-violet-500" />
           <Archive size={15} /> Show archived
         </label>

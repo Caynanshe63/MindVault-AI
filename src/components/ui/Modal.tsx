@@ -57,7 +57,7 @@ export function Modal({ title, description, onClose, children, size = "lg" }: Mo
 }
 
 export const fieldInputClass =
-  "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-violet-500 aria-[invalid=true]:border-red-500";
+  "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-base sm:text-sm text-white outline-none placeholder:text-slate-500 focus:border-violet-500 aria-[invalid=true]:border-red-500";
 
 export function FieldError({ message }: { message?: string }) {
   return message ? <p className="mt-1.5 text-xs text-red-400">{message}</p> : null;

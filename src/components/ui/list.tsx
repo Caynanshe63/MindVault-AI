@@ -30,7 +30,7 @@ export function FilterTabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1">
+    <div role="tablist" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-1 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
       {options.map((o) => (
         <button
           key={o.value}
@@ -38,7 +38,7 @@ export function FilterTabs<T extends string>({
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-lg px-3 py-2 text-sm transition ${
+          className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition ${
             value === o.value ? "bg-violet-600 text-white" : "text-slate-400 hover:text-white"
           }`}
         >
@@ -83,7 +83,7 @@ export function CardMenu({ items, label }: { items: MenuItem[]; label: string })
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="rounded-lg p-1 text-slate-500 transition hover:bg-slate-800 hover:text-white"
+        className="flex size-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-800 hover:text-white"
       >
         <MoreHorizontal size={19} />
       </button>

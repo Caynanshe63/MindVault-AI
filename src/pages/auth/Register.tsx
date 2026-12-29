@@ -5,6 +5,7 @@ import { registerSchema, type RegisterValues } from "../../features/auth/auth.sc
 import { useRegister } from "../../features/auth/auth.api";
 import { ApiError } from "../../lib/api";
 import { AuthLayout, Field, FormError, SubmitButton, inputClass } from "../../features/auth/AuthLayout";
+import { PasswordInput } from "../../components/ui/PasswordInput";
 
 const FIELDS = ["name", "email", "password"] as const;
 
@@ -81,9 +82,8 @@ function Register() {
         </Field>
 
         <Field id="password" label="Password" error={errors.password?.message}>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             aria-invalid={!!errors.password}
@@ -93,9 +93,8 @@ function Register() {
         </Field>
 
         <Field id="confirmPassword" label="Confirm password" error={errors.confirmPassword?.message}>
-          <input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             autoComplete="new-password"
             placeholder="Repeat your password"
             aria-invalid={!!errors.confirmPassword}

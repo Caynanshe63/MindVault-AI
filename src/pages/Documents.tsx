@@ -157,7 +157,7 @@ function DocumentCard({
   const isPdf = d.mimeType === "application/pdf";
 
   return (
-    <article className={`flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-violet-500/50 ${archived ? "opacity-75" : ""}`}>
+    <article className={`flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-violet-500/50 sm:p-5 ${archived ? "opacity-75" : ""}`}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <div className={`rounded-lg p-2 ${isPdf ? "bg-rose-500/10 text-rose-400" : "bg-emerald-500/10 text-emerald-400"}`}>
@@ -171,14 +171,14 @@ function DocumentCard({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="-mr-2 -mt-1 flex shrink-0 items-center gap-0.5">
           {d.isPinned && <Pin size={16} className="text-blue-400" aria-label="Pinned" />}
           <button
             type="button"
             onClick={() => onPatch({ isFavorite: !d.isFavorite })}
             aria-label={d.isFavorite ? "Remove from favorites" : "Add to favorites"}
             aria-pressed={d.isFavorite}
-            className="transition hover:scale-110"
+            className="flex size-9 items-center justify-center rounded-lg transition hover:bg-slate-800"
           >
             <Star size={17} className={d.isFavorite ? "fill-yellow-500 text-yellow-500" : "text-slate-500"} />
           </button>

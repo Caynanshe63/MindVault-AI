@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginSchema, type LoginValues } from "../../features/auth/auth.schemas";
 import { useLogin } from "../../features/auth/auth.api";
 import { AuthLayout, Field, FormError, SubmitButton, inputClass } from "../../features/auth/AuthLayout";
+import { PasswordInput } from "../../components/ui/PasswordInput";
 
 function Login() {
   const navigate = useNavigate();
@@ -50,9 +51,8 @@ function Login() {
         </Field>
 
         <Field id="password" label="Password" error={errors.password?.message}>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             placeholder="••••••••"
             aria-invalid={!!errors.password}

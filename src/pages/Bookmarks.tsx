@@ -146,7 +146,7 @@ function BookmarkCard({
   const archived = b.archivedAt !== null;
 
   return (
-    <article className={`flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-violet-500/50 ${archived ? "opacity-75" : ""}`}>
+    <article className={`flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-violet-500/50 sm:p-5 ${archived ? "opacity-75" : ""}`}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-sm font-bold uppercase text-blue-400">
@@ -155,14 +155,14 @@ function BookmarkCard({
           <span className="truncate text-xs text-slate-400">{b.domain}</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="-mr-2 -mt-1 flex shrink-0 items-center gap-0.5">
           {b.isPinned && <Pin size={16} className="text-blue-400" aria-label="Pinned" />}
           <button
             type="button"
             onClick={() => onPatch({ isFavorite: !b.isFavorite })}
             aria-label={b.isFavorite ? "Remove from favorites" : "Add to favorites"}
             aria-pressed={b.isFavorite}
-            className="transition hover:scale-110"
+            className="flex size-9 items-center justify-center rounded-lg transition hover:bg-slate-800"
           >
             <Star size={17} className={b.isFavorite ? "fill-yellow-500 text-yellow-500" : "text-slate-500"} />
           </button>
@@ -188,7 +188,7 @@ function BookmarkCard({
           <span className="line-clamp-2">{b.title}</span>
           <ExternalLink size={15} className="mt-1.5 shrink-0 opacity-0 transition group-hover:opacity-100" />
         </h2>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{b.description || b.url}</p>
+        <p className={`mt-2 line-clamp-2 text-sm leading-6 text-slate-400 ${b.description ? "break-words" : "break-all"}`}>{b.description || b.url}</p>
       </a>
 
       <div className="mb-4">

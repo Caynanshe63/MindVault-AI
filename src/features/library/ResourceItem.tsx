@@ -60,7 +60,7 @@ export function ResourceRow({
           onClick={() => onToggleFavorite(item)}
           aria-label={item.isFavorite ? "Remove from favorites" : "Add to favorites"}
           aria-pressed={item.isFavorite}
-          className="mt-1 shrink-0 transition hover:scale-110"
+          className="-mr-2 -mt-1.5 flex size-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-slate-800"
         >
           <Star size={16} className={item.isFavorite ? "fill-yellow-500 text-yellow-500" : "text-slate-600"} />
         </button>

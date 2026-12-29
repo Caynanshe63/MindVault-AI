@@ -44,13 +44,13 @@ function InsightsBody({ data }: { data: InsightsData }) {
 
   return (
     <>
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {/* Streak: the hero number */}
-        <div className="relative overflow-hidden rounded-2xl border border-orange-500/30 bg-gradient-to-br from-orange-500/15 via-slate-900 to-slate-900 p-5">
+        <div className="relative overflow-hidden rounded-2xl border border-orange-500/30 bg-gradient-to-br from-orange-500/15 via-slate-900 to-slate-900 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-sm font-medium text-orange-300">
             <Flame size={18} /> Current streak
           </div>
-          <p className="mt-3 text-4xl font-bold text-white">
+          <p className="mt-3 text-3xl font-bold text-white sm:text-4xl">
             {streak.current} <span className="text-lg font-medium text-slate-400">{streak.current === 1 ? "day" : "days"}</span>
           </p>
           <p className="mt-1 text-xs text-slate-400">
@@ -133,11 +133,11 @@ function InsightsBody({ data }: { data: InsightsData }) {
 
 function Tile({ icon, label, value, note }: { icon: React.ReactNode; label: string; value: string; note: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-      <div className="flex items-center gap-2 text-sm text-slate-400">
-        <span className="text-violet-400">{icon}</span> {label}
+    <div className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5">
+      <div className="flex items-start gap-2 text-sm text-slate-400">
+        <span className="mt-0.5 shrink-0 text-violet-400">{icon}</span> {label}
       </div>
-      <p className="mt-3 text-3xl font-bold text-white">{value}</p>
+      <p className="mt-3 text-2xl font-bold text-white sm:text-3xl">{value}</p>
       <div className="mt-1 text-xs text-slate-500">{note}</div>
     </div>
   );

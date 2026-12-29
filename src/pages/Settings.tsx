@@ -17,6 +17,7 @@ import { FieldError, FormAlert, fieldInputClass } from "../components/ui/Modal";
 import { PageHeader } from "../components/ui/list";
 import { ApiError } from "../lib/api";
 import { formatDate, timeAgo } from "../lib/format";
+import { PasswordInput } from "../components/ui/PasswordInput";
 
 function Section({ icon, title, description, children, danger = false }: { icon: ReactNode; title: string; description: string; children: ReactNode; danger?: boolean }) {
   return (
@@ -126,7 +127,7 @@ function PasswordSection() {
           ] as const).map(([name, label, autoComplete]) => (
             <div key={name}>
               <label htmlFor={`pw-${name}`} className="mb-2 block text-sm font-medium text-slate-300">{label}</label>
-              <input id={`pw-${name}`} type="password" autoComplete={autoComplete} aria-invalid={!!errors[name]} className={fieldInputClass} {...register(name)} />
+              <PasswordInput id={`pw-${name}`} autoComplete={autoComplete} aria-invalid={!!errors[name]} className={fieldInputClass} {...register(name)} />
               <FieldError message={errors[name]?.message} />
             </div>
           ))}
@@ -206,7 +207,7 @@ function DangerSection() {
           <FormAlert message={remove.error?.message} />
           <div className="max-w-sm">
             <label htmlFor="delete-password" className="mb-2 block text-sm font-medium text-slate-300">Enter your password to confirm</label>
-            <input id="delete-password" type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} className={fieldInputClass} />
+            <PasswordInput id="delete-password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} className={fieldInputClass} />
           </div>
           <div className="flex gap-3">
             <SaveButton pending={remove.isPending} danger>Permanently delete</SaveButton>

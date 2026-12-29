@@ -176,6 +176,28 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lints, t
 
 The app deploys as **one web service**: in production the Express API also serves the built React app, so everything shares one origin. The [`Dockerfile`](Dockerfile) builds that service for any container host. The image runs pending database migrations on start, listens on port `8000`, and never contains `.env` files.
 
+### Netlify (free plan, no container)
+
+[`netlify.toml`](netlify.toml) deploys the app without Docker. Netlify's CDN serves the React build. The Express API runs unchanged as one Netlify Function at `/api/*` ([`server/netlify/functions/api.mts`](server/netlify/functions/api.mts)), so the frontend and API share one origin.
+
+1. Push this repository to GitHub.
+2. On [Netlify](https://app.netlify.com), choose **Add new project → Import an existing project** and select the repository. The build settings come from `netlify.toml`, so leave them as they are.
+3. Before the first deploy, add these environment variables under **Site configuration → Environment variables**:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Neon pooled connection string (the build also uses it to apply migrations) |
+   | `SESSION_SECRET` | A random string of at least 32 characters |
+   | `GEMINI_API_KEY` | Optional; enables AI |
+
+4. Deploy. Netlify provides HTTPS at `https://<name>.netlify.app`. Do not set `CLIENT_URL`: the function reads the site address from Netlify's `URL` variable.
+
+How it differs from the container:
+
+- The function sets `NODE_ENV=production`, `STORAGE_DRIVER=database` and `SERVE_FRONTEND=false` itself. It also sets `MAX_UPLOAD_MB=4`, because Netlify limits request bodies to about 4.5 MB. Every plan's file limit is capped at 4 MB.
+- AI indexing runs after the response, through `context.waitUntil`, within the function's time limit.
+- On the free plan, each production deploy costs 15 of the 300 monthly credits, and requests use a few more. When the credits run out, the site pauses until the next month. Nothing is charged.
+
 ### Koyeb (free instance)
 
 1. Push this repository to GitHub.

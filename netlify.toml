@@ -1,0 +1,37 @@
+# Netlify: the React build is served from the CDN, the Express API runs as one Function at /api/*.
+# Set DATABASE_URL, SESSION_SECRET and GEMINI_API_KEY in the Netlify dashboard (Site configuration
+# → Environment variables). Never commit them here: values in this file are public.
+
+[build]
+  # Build the frontend, install the API (generates the Prisma client), apply pending migrations.
+  command = "npm run build && cd server && npm ci && npx prisma migrate deploy"
+  publish = "dist"
+  functions = "server/netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  node_bundler = "esbuild"
+  # Native binaries and large runtimes are shipped as packages instead of bundled.
+  external_node_modules = ["@node-rs/argon2", "@prisma/client", "@prisma/adapter-pg", "pg", "unpdf"]
+
+# Client-side routes (/notes, /insights, ...) load the app shell. /api/* goes to the Function.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https: 'unsafe-inline'; upgrade-insecure-requests"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "SAMEORIGIN"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

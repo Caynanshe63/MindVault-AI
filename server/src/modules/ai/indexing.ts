@@ -3,6 +3,7 @@ import { prisma } from "../../lib/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { getAiProvider, type AiProvider } from "./provider.js";
 import { chunkText } from "./chunking.js";
+import { runInBackground } from "../../lib/background.js";
 
 const resourceTextInclude = {
   note: { select: { contentText: true } },
@@ -96,7 +97,7 @@ async function runExclusive(provider: AiProvider, resourceId: string): Promise<v
     }
   } finally {
     running.delete(resourceId);
-    if (rerun.delete(resourceId)) void runExclusive(provider, resourceId);
+    if (rerun.delete(resourceId)) runInBackground(runExclusive(provider, resourceId));
   }
 }
 
@@ -106,7 +107,7 @@ async function runExclusive(provider: AiProvider, resourceId: string): Promise<v
  */
 export function scheduleIndex(resourceId: string): void {
   const provider = getAiProvider();
-  if (provider) void runExclusive(provider, resourceId);
+  if (provider) runInBackground(runExclusive(provider, resourceId));
 }
 
 const backfilling = new Set<string>();
@@ -119,12 +120,14 @@ export async function backfillUser(userId: string): Promise<number> {
   if (ids.length === 0) return 0;
 
   backfilling.add(userId);
-  void (async () => {
-    try {
-      for (const { id } of ids) await runExclusive(provider, id);
-    } finally {
-      backfilling.delete(userId);
-    }
-  })();
+  runInBackground(
+    (async () => {
+      try {
+        for (const { id } of ids) await runExclusive(provider, id);
+      } finally {
+        backfilling.delete(userId);
+      }
+    })(),
+  );
   return ids.length;
 }

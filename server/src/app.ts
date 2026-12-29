@@ -49,7 +49,7 @@ export function createApp() {
   app.use("/api/insights", insightsRouter);
   app.use("/api/admin", adminRouter);
 
-  if (isProduction) serveFrontend(app);
+  if (isProduction && env.SERVE_FRONTEND) serveFrontend(app);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

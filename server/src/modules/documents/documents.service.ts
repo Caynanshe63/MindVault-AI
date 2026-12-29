@@ -130,7 +130,7 @@ export async function uploadDocument(
 
   if (file.size === 0) throw HttpError.badRequest("The file is empty");
   if (file.size > limits.maxFileBytes) {
-    throw new HttpError(413, "FILE_TOO_LARGE", `Files on your plan can be at most ${limits.maxFileBytes / 1024 / 1024} MB`);
+    throw new HttpError(413, "FILE_TOO_LARGE", `Files on your plan can be at most ${Math.round((limits.maxFileBytes / 1024 / 1024) * 10) / 10} MB`);
   }
 
   const type = detectKind(fileName, file.buffer);

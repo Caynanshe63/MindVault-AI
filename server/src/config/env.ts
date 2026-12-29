@@ -5,8 +5,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.url(),
-  /** The app's public origin. On Render it defaults to the service URL Render provides. */
-  CLIENT_URL: z.url().default(process.env.RENDER_EXTERNAL_URL ?? "http://localhost:5173"),
+  /** The app's public origin. Render and Netlify announce theirs; elsewhere set it. */
+  CLIENT_URL: z.url().default(process.env.RENDER_EXTERNAL_URL ?? process.env.URL ?? "http://localhost:5173"),
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
   /** Uploaded files live here, outside any publicly served directory. */
   STORAGE_DIR: z.string().default("storage"),
@@ -14,6 +14,13 @@ const envSchema = z.object({
   STORAGE_DRIVER: z.enum(["local", "database"]).default("local"),
   /** Built frontend to serve from the API in production (one service, one origin). */
   STATIC_DIR: z.string().default("../dist"),
+  /** "false" where the host serves the frontend itself (Netlify's CDN). */
+  SERVE_FRONTEND: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  /** Optional cap on uploads, in MB, for hosts that limit request bodies. */
+  MAX_UPLOAD_MB: z.coerce.number().positive().optional(),
 
   /** AI provider. "mock" is a deterministic offline stand-in for development and tests only. */
   AI_PROVIDER: z.enum(["gemini", "mock"]).default("gemini"),

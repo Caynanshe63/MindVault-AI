@@ -31,16 +31,21 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
 type FieldProps = {
   id: string;
   label: string;
+  /** Shown at the right of the label, e.g. a "Forgot password?" link. */
+  aside?: ReactNode;
   error?: string;
   children: ReactNode;
 };
 
-export function Field({ id, label, error, children }: FieldProps) {
+export function Field({ id, label, aside, error, children }: FieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-300">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="block text-sm font-medium text-slate-300">
+          {label}
+        </label>
+        {aside}
+      </div>
       {children}
       {error && (
         <p id={`${id}-error`} role="alert" className="text-xs text-red-400">

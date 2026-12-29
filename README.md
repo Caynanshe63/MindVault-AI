@@ -136,6 +136,18 @@ Open http://localhost:5173 and create an account. In development, Vite proxies `
 | server | `npm run db:deploy` | Apply database migrations |
 | server | `npm run db:studio` | Open Prisma Studio to browse the data |
 
+## Password reset email
+
+"Forgot password?" emails a one-time link that works for one hour. Using it sets the new password and signs the account out on every device. Only a hash of the link's token is stored. The endpoint answers the same way whether or not an email has an account.
+
+The app sends mail over SMTP. With Gmail:
+
+1. Turn on 2-Step Verification for the Google account.
+2. Create an App Password at <https://myaccount.google.com/apppasswords>.
+3. Set `SMTP_USER` to the Gmail address and `SMTP_PASS` to the 16-character App Password. Spaces in it are ignored.
+
+Other providers work too: set `SMTP_HOST`, `SMTP_PORT` (465 for TLS, 587 for STARTTLS) and, optionally, `MAIL_FROM`. Without `SMTP_USER` and `SMTP_PASS`, the "Forgot password" page says that email is not set up.
+
 ## Admin access
 
 Every new account is a regular user. To make an existing account an admin, run this from `server/` (it uses the `DATABASE_URL` in `server/.env`):
@@ -189,6 +201,8 @@ The app deploys as **one web service**: in production the Express API also serve
    | `DATABASE_URL` | Neon pooled connection string (the build also uses it to apply migrations) |
    | `SESSION_SECRET` | A random string of at least 32 characters |
    | `GEMINI_API_KEY` | Optional; enables AI |
+   | `SMTP_USER` | Optional; the Gmail address that sends password reset emails |
+   | `SMTP_PASS` | Optional; a Google App Password for that address (not the Gmail password) |
 
 4. Deploy. Netlify provides HTTPS at `https://<name>.netlify.app`. Do not set `CLIENT_URL`: the function reads the site address from Netlify's `URL` variable.
 

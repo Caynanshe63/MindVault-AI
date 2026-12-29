@@ -22,6 +22,29 @@ const envSchema = z.object({
   /** Optional cap on uploads, in MB, for hosts that limit request bodies. */
   MAX_UPLOAD_MB: z.coerce.number().positive().optional(),
 
+  /**
+   * Outgoing email (password reset links). Gmail: SMTP_USER is the address, SMTP_PASS a Google
+   * App Password. Without both, "Forgot password" reports that email is not set up.
+   */
+  SMTP_HOST: z.string().trim().min(1).default("smtp.gmail.com"),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  /** Google shows App Passwords in groups of four with spaces; the spaces are not part of it. */
+  SMTP_PASS: z
+    .string()
+    .optional()
+    .transform((v) => v?.replace(/\s+/g, "") || undefined),
+  /** Sender shown to users; defaults to "MindVault AI <SMTP_USER>". */
+  MAIL_FROM: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+
   /** AI provider. "mock" is a deterministic offline stand-in for development and tests only. */
   AI_PROVIDER: z.enum(["gemini", "mock"]).default("gemini"),
   /** Without a key the AI features report "not configured"; everything else keeps working. */

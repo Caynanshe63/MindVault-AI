@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { ApiError, api } from "../../lib/api";
-import type { LoginValues, RegisterValues } from "./auth.schemas";
+import type { ForgotPasswordValues, LoginValues, RegisterValues } from "./auth.schemas";
 
 export type User = {
   id: string;
@@ -52,6 +52,28 @@ export function useRegister() {
     mutationFn: ({ name, email, password }: RegisterValues) =>
       api<UserResponse>("/auth/register", { method: "POST", body: { name, email, password } }),
     onSuccess: ({ user }) => queryClient.setQueryData(authKeys.me, user),
+  });
+}
+
+type MessageResponse = { message: string };
+
+/** Asks for a reset email. The answer is the same whether or not the email has an account. */
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (values: ForgotPasswordValues) => api<MessageResponse>("/auth/forgot-password", { method: "POST", body: values }),
+  });
+}
+
+/** Sets a new password from an emailed link. The server signs the account out everywhere. */
+export function useResetPassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: { token: string; password: string }) =>
+      api<MessageResponse>("/auth/reset-password", { method: "POST", body: values }),
+    onSuccess: () => {
+      queryClient.clear();
+      queryClient.setQueryData(authKeys.me, null);
+    },
   });
 }
 

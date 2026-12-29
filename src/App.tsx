@@ -5,6 +5,8 @@ import AppLayout from "./components/layout/AppLayout";
 import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from "./features/auth/route-guards";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Notes = lazy(() => import("./pages/Notes"));
 const Library = lazy(() => import("./pages/Library"));
@@ -25,7 +27,10 @@ function App() {
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
+        {/* Open whether or not someone is signed in: the link arrives by email. */}
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
